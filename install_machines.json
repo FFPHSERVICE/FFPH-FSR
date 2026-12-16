@@ -1,0 +1,227 @@
+[
+  {
+    "category": "CR SYSTEM",
+    "name": "PRIMA T/T2",
+    "model": "IR392RU"
+  },
+  {
+    "category": "CR SYSTEM",
+    "name": "XG5000",
+    "model": "CR-IR362"
+  },
+  {
+    "category": "CR SYSTEM",
+    "name": "PROFECT ONE",
+    "model": "CR-IR368"
+  },
+  {
+    "category": "CR SYSTEM",
+    "name": "PROFECT CS",
+    "model": "CR-IR363"
+  },
+  {
+    "category": "CR SYSTEM",
+    "name": "CAPSULA X",
+    "model": "IR357RU"
+  },
+  {
+    "category": "CR SYSTEM",
+    "name": "CAPSULA XL",
+    "model": "IR359RU"
+  },
+  {
+    "category": "WORKSTATION",
+    "name": "CONSOLE ADVANCE",
+    "model": "DR-ID 300CL"
+  },
+  {
+    "category": "WORKSTATION",
+    "name": "CONSOLE ADVANCE",
+    "model": "DR-ID 330CL"
+  },
+  {
+    "category": "WORKSTATION",
+    "name": "CONSOLE ADVANCE",
+    "model": "DR-ID 391CL"
+  },
+  {
+    "category": "WORKSTATION",
+    "name": "CONSOLE ADVANCE",
+    "model": "DR-ID 900CL"
+  },
+  {
+    "category": "WORKSTATION",
+    "name": "CONSOLE ADVANCE",
+    "model": "DR-ID 800CL"
+  },
+  {
+    "category": "PRINTER",
+    "name": "DRYPIX SMART",
+    "model": "DRYPIX 6000"
+  },
+  {
+    "category": "PRINTER",
+    "name": "DRYPIX LITE",
+    "model": "DRYPIX 2000"
+  },
+  {
+    "category": "PRINTER",
+    "name": "DRYPIX PLUS",
+    "model": "DRYPIX 4000"
+  },
+  {
+    "category": "PRINTER",
+    "name": "DRYPIX EDGE",
+    "model": "DPX 8000"
+  },
+  {
+    "category": "RADIOGRAPHY SYSTEM",
+    "name": "FDR SMART",
+    "model": "FGXR-40S"
+  },
+  {
+    "category": "RADIOGRAPHY SYSTEM",
+    "name": "FDR SMART",
+    "model": "FGXR-40"
+  },
+  {
+    "category": "RADIOGRAPHY SYSTEM",
+    "name": "FDR SMART",
+    "model": "FGXR-C40"
+  },
+  {
+    "category": "RADIOGRAPHY SYSTEM",
+    "name": "FDR SMART COMPACT",
+    "model": "FGXR-ES"
+  },
+  {
+    "category": "RADIOGRAPHY SYSTEM",
+    "name": "FDR NANO",
+    "model": "DR-XD 1000"
+  },
+  {
+    "category": "RADIOGRAPHY SYSTEM",
+    "name": "FDR GO PLUS",
+    "model": "FDR GO PLUS"
+  },
+  {
+    "category": "RADIOGRAPHY SYSTEM",
+    "name": "FDR X-AIR",
+    "model": "XD2000"
+  },
+  {
+    "category": "RADIOGRAPHY SYSTEM",
+    "name": "SKAN MOBILE",
+    "model": "SKAN MOBILE"
+  },
+  {
+    "category": "RADIOGRAPHY SYSTEM",
+    "name": "FDR VISIONARY SUITE",
+    "model": "DR-XD 1000"
+  },
+  {
+    "category": "FLAT PANEL DETECTORS",
+    "name": "FDR D-EVO",
+    "model": "DR-ID1200"
+  },
+  {
+    "category": "FLAT PANEL DETECTORS",
+    "name": "FDR D-EVO II",
+    "model": "DR-ID1200"
+  },
+  {
+    "category": "FLAT PANEL DETECTORS",
+    "name": "FDR D-EVO III",
+    "model": "DR-ID1800"
+  },
+  {
+    "category": "FLAT PANEL DETECTORS",
+    "name": "FDR SE Lite G35",
+    "model": "Mars1417XF-GSI"
+  },
+  {
+    "category": "FLAT PANEL DETECTORS",
+    "name": "FDR SE Lite C35",
+    "model": "Mars1417XF-CSI"
+  },
+  {
+    "category": "FLAT PANEL DETECTORS",
+    "name": "FDR SE Lite G43",
+    "model": "Mars1717XF-GSI"
+  },
+  {
+    "category": "FLAT PANEL DETECTORS",
+    "name": "FDR SE Lite C43",
+    "model": "Mars1717XF-CSI"
+  },
+  {
+    "category": "MAMMOGRAPHY",
+    "name": "AMULET SOPHINITY",
+    "model": "FDR MS-4000"
+  },
+  {
+    "category": "MAMMOGRAPHY",
+    "name": "AMULET Innovality",
+    "model": "FDR MS-3500"
+  },
+  {
+    "category": "MAMMOGRAPHY",
+    "name": "AMULET FELICIA",
+    "model": "AMULET FELICIA"
+  },
+  {
+    "category": "CTSCAN",
+    "name": "FCT SUPRIA",
+    "model": ""
+  },
+  {
+    "category": "CTSCAN",
+    "name": "FCT ISTREAM",
+    "model": ""
+  },
+  {
+    "category": "CTSCAN",
+    "name": "FCT SCENARIA",
+    "model": ""
+  },
+  {
+    "category": "ULTRASOUND",
+    "name": "ARIETTA 850",
+    "model": ""
+  },
+  {
+    "category": "ULTRASOUND",
+    "name": "ARIETTA 750",
+    "model": ""
+  },
+  {
+    "category": "ULTRASOUND",
+    "name": "ARIETTA 65",
+    "model": ""
+  },
+  {
+    "category": "ULTRASOUND",
+    "name": "ARIETTA 50",
+    "model": ""
+  },
+  {
+    "category": "ULTRASOUND",
+    "name": "ARIETTA 750LE",
+    "model": ""
+  },
+  {
+    "category": "OTHER EQUIPMENT",
+    "name": "UPS / AVR / POWER CONDITIONER",
+    "model": "ONLINE UPS / SERVO AVR"
+  },
+  {
+    "category": "OTHER EQUIPMENT",
+    "name": "MEDICAL GRADE MONITOR",
+    "model": "BARCO / EIZO / TOTOKU"
+  },
+  {
+    "category": "OTHER EQUIPMENT",
+    "name": "CONTRAST INJECTOR / ACCESSORY",
+    "model": "DUAL / SINGLE HEAD"
+  }
+]
