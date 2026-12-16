@@ -1,0 +1,1600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fujifilm Medical Service — FSR &amp; PMS Manager</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- Top Navigation -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 no-print">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-lg bg-emerald-800 text-white flex items-center justify-center font-bold text-sm tracking-tight">FJ</div>
+        <div>
+          <h1 class="text-base font-bold text-slate-900 leading-tight">FUJIFILM PHILIPPINES INC.</h1>
+          <p class="text-xs text-slate-500">Medical Business Systems &bull; FSR, PMS, X-Ray &amp; Installation</p>
+        </div>
+      </div>
+      <nav class="flex flex-wrap items-center gap-1.5" aria-label="Main Navigation">
+        <button id="nav-fsr" type="button" class="tab-btn active px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition flex items-center gap-1.5">
+          <i data-lucide="file-text" class="w-4 h-4"></i><span>Field Service Report</span>
+        </button>
+        <button id="nav-pms" type="button" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100 transition flex items-center gap-1.5">
+          <i data-lucide="clipboard-check" class="w-4 h-4"></i><span>PMS Checklist</span>
+        </button>
+        <button id="nav-xray" type="button" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100 transition flex items-center gap-1.5">
+          <i data-lucide="scan-line" class="w-4 h-4"></i><span>X-Ray Checklist</span>
+        </button>
+        <button id="nav-install" type="button" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100 transition flex items-center gap-1.5">
+          <i data-lucide="package-check" class="w-4 h-4"></i><span>Installation Report</span>
+        </button>
+        <button id="nav-engineers" type="button" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100 transition flex items-center gap-1.5">
+          <i data-lucide="wrench" class="w-4 h-4"></i><span>Engineers (<span id="count-eng">0</span>)</span>
+        </button>
+        <button id="nav-clients" type="button" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100 transition flex items-center gap-1.5">
+          <i data-lucide="building-2" class="w-4 h-4"></i><span>Clients (<span id="count-cli">0</span>)</span>
+        </button>
+        <button id="nav-machines" type="button" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100 transition flex items-center gap-1.5">
+          <i data-lucide="cpu" class="w-4 h-4"></i><span>Machines (<span id="count-mach">0</span>)</span>
+        </button>
+        <button id="nav-history" type="button" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100 transition flex items-center gap-1.5">
+          <i data-lucide="history" class="w-4 h-4"></i><span>Saved (<span id="count-hist">0</span>)</span>
+        </button>
+        <label class="ml-1 inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2.5 py-1.5 rounded-lg cursor-pointer" title="Automatically synchronize shared fields and signatures between FSR and PMS Checklist">
+          <input id="sync-toggle" type="checkbox" checked class="rounded text-emerald-700" />
+          <span>Auto-Sync FSR &amp; PMS</span>
+        </label>
+        <button id="btn-cloud-sync" type="button" class="ml-1 inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-300 px-2.5 py-1.5 rounded-lg transition" title="Configure Supabase Cloud Database &amp; Sync">
+          <i data-lucide="cloud" class="w-3.5 h-3.5"></i>
+          <span id="cloud-sync-label">Cloud: Local</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Toast Banner -->
+  <div id="toast-box" class="fixed bottom-4 right-4 z-50 hidden max-w-sm bg-slate-900 text-white text-sm px-4 py-2.5 rounded-lg shadow-lg flex items-center gap-2"></div>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-5">
+
+    <!-- ==================== TAB 1: FIELD SERVICE REPORT ==================== -->
+    <section id="tab-fsr" class="space-y-4">
+      <!-- Quick Bar: Engineer, Client, FSR No Generator -->
+      <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div>
+            <label for="fsr-eng-select" class="block text-xs font-semibold text-slate-600 mb-1">Select Engineer (Auto-fills FSE &amp; ID)</label>
+            <select id="fsr-eng-select" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white focus:ring-2 focus:ring-emerald-600 focus:outline-none"></select>
+          </div>
+          <div>
+            <label for="fsr-cli-select" class="block text-xs font-semibold text-slate-600 mb-1">Select Client (Auto-fills Hospital &amp; Unit)</label>
+            <select id="fsr-cli-select" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white focus:ring-2 focus:ring-emerald-600 focus:outline-none"></select>
+          </div>
+          <div>
+            <label for="fsr-no-input" class="block text-xs font-semibold text-slate-600 mb-1">FSR No. Generator (Using Engineer ID)</label>
+            <div class="flex gap-2">
+              <input id="fsr-no-input" type="text" placeholder="e.g. FSE01-2612-001" class="flex-1 min-w-0 rounded-lg border border-slate-300 px-3 py-2 text-sm font-mono font-semibold text-emerald-900 focus:ring-2 focus:ring-emerald-600 focus:outline-none" />
+              <button id="btn-gen-fsr" type="button" class="px-3 py-2 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold rounded-lg whitespace-nowrap transition flex items-center gap-1">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Generate
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="mt-3 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2 text-xs text-slate-500">
+            <span class="font-medium text-slate-700">FSR Format:</span>
+            <select id="fsr-format-select" class="rounded border border-slate-300 px-2 py-1 text-xs bg-white">
+              <option value="ENG-YYMM-SEQ">{ENG_ID}-{YYMM}-{SEQ}</option>
+              <option value="FSR-ENG-SEQ">FSR-{ENG_ID}-{SEQ}</option>
+              <option value="ENG-YYYYMMDD-SEQ">{ENG_ID}-{YYYYMMDD}-{SEQ}</option>
+            </select>
+            <span class="font-medium text-slate-700 ml-1">Template:</span>
+            <select id="fsr-template-select" class="rounded border border-slate-300 px-2 py-1 text-xs bg-white font-semibold text-emerald-900">
+              <option value="new" selected>Recreated: Original Format FSR</option>
+              <option value="original">Original: Medical FIELD SERVICE REPORT.pdf</option>
+            </select>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btn-fsr-sync-pms" type="button" class="px-3 py-1.5 rounded-lg border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-xs font-semibold text-emerald-800 flex items-center gap-1.5 transition" title="Copy FSR details, machines, and signatures to PMS Checklist">
+              <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Sync to Checklist
+            </button>
+            <button id="btn-fsr-preview" type="button" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 flex items-center gap-1.5">
+              <i data-lucide="eye" class="w-3.5 h-3.5"></i> Refresh PDF Preview
+            </button>
+            <button id="btn-fsr-save" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-xs font-semibold text-white flex items-center gap-1.5">
+              <i data-lucide="save" class="w-3.5 h-3.5"></i> Save Record
+            </button>
+            <button id="btn-fsr-email-save" type="button" class="px-3 py-1.5 rounded-lg bg-sky-700 hover:bg-sky-800 text-xs font-semibold text-white flex items-center gap-1.5">
+              <i data-lucide="mail" class="w-3.5 h-3.5"></i> Email &amp; Save
+            </button>
+            <button id="btn-fsr-download" type="button" class="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-xs font-semibold text-white flex items-center gap-1.5">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i> Download Filled PDF
+            </button>
+            <button id="btn-fsr-reset" type="button" class="px-3 py-1.5 rounded-lg border border-rose-200 text-rose-700 hover:bg-rose-50 text-xs font-semibold">Reset</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Split Editor + Exact Template Preview -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <!-- Left: Form Inputs -->
+        <div class="lg:col-span-6 bg-white rounded-xl border border-slate-200 p-4 shadow-sm space-y-4">
+          <h2 class="text-sm font-bold text-slate-900 border-b border-slate-100 pb-2">Service Report Details</h2>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="fsr-date" class="block text-xs font-medium text-slate-600 mb-1">Date</label>
+              <input id="fsr-date" type="date" class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm" />
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label for="fsr-time-arr" class="block text-xs font-medium text-slate-600 mb-1">Time Arrived</label>
+                <input id="fsr-time-arr" type="text" placeholder="09:00 AM" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm" />
+              </div>
+              <div>
+                <label for="fsr-time-comp" class="block text-xs font-medium text-slate-600 mb-1">Time Completed</label>
+                <input id="fsr-time-comp" type="text" placeholder="11:30 AM" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm" />
+              </div>
+            </div>
+            <div class="sm:col-span-2">
+              <label for="fsr-customer" class="block text-xs font-medium text-slate-600 mb-1">Customer</label>
+              <input id="fsr-customer" type="text" class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm" />
+            </div>
+            <div class="sm:col-span-2">
+              <label for="fsr-address" class="block text-xs font-medium text-slate-600 mb-1">Address</label>
+              <input id="fsr-address" type="text" class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm" />
+            </div>
+            <div class="sm:col-span-2 bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                  <i data-lucide="cpu" class="w-3.5 h-3.5 text-emerald-700"></i>
+                  <span>Machine / Equipment Selector</span>
+                  <span id="fsr-eq-count-badge" class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-semibold">0</span>
+                </span>
+                <div class="flex items-center gap-1.5">
+                  <button id="btn-toggle-eq-browser" type="button" class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-xs font-semibold text-slate-700 flex items-center gap-1 transition">
+                    <i data-lucide="list-tree" class="w-3.5 h-3.5"></i><span>Browse List</span>
+                  </button>
+                  <button id="btn-open-add-eq" type="button" class="px-2.5 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-xs font-semibold text-white flex items-center gap-1 transition">
+                    <i data-lucide="plus" class="w-3.5 h-3.5"></i><span>Add Equipment</span>
+                  </button>
+                </div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <div>
+                  <label for="fsr-eq-modality" class="block text-[11px] font-semibold text-slate-600 mb-1">Modality</label>
+                  <select id="fsr-eq-modality" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs bg-white focus:ring-2 focus:ring-emerald-600 focus:outline-none"></select>
+                </div>
+                <div>
+                  <label for="fsr-eq-unit" class="block text-[11px] font-semibold text-slate-600 mb-1">System Unit Name</label>
+                  <select id="fsr-eq-unit" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs bg-white focus:ring-2 focus:ring-emerald-600 focus:outline-none"></select>
+                </div>
+                <div>
+                  <label for="fsr-eq-model" class="block text-[11px] font-semibold text-slate-600 mb-1">Model</label>
+                  <select id="fsr-eq-model" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs bg-white focus:ring-2 focus:ring-emerald-600 focus:outline-none"></select>
+                </div>
+              </div>
+              <!-- Collapsible Categorized Machine List Browser -->
+              <div id="fsr-eq-browser" class="hidden pt-2 border-t border-slate-200 space-y-2">
+                <div class="flex flex-wrap items-center gap-2">
+                  <input id="fsr-eq-search" type="text" placeholder="Search modality, unit name, or model..." class="flex-1 min-w-[160px] rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs bg-white focus:ring-2 focus:ring-emerald-600 focus:outline-none" />
+                  <span class="text-[11px] text-slate-500">Click any machine to fill FSR</span>
+                </div>
+                <div id="fsr-eq-list-container" class="max-h-60 overflow-y-auto space-y-2 pr-1"></div>
+              </div>
+            </div>
+            <div>
+              <label for="fsr-machine" class="block text-xs font-medium text-slate-600 mb-1">Machine Type</label>
+              <textarea id="fsr-machine" rows="1" wrap="off" placeholder="Select above or type machine..." class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm whitespace-nowrap overflow-x-auto overflow-y-hidden resize-none leading-snug"></textarea>
+            </div>
+            <div>
+              <label for="fsr-serial" class="block text-xs font-medium text-slate-600 mb-1">Serial No.</label>
+              <textarea id="fsr-serial" rows="1" placeholder="Enter serial no..." class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm overflow-hidden resize-none leading-snug"></textarea>
+            </div>
+            <div id="fsr-extra-machines" class="sm:col-span-2 space-y-2"></div>
+            <div class="sm:col-span-2 flex items-center justify-between gap-2">
+              <button id="btn-add-machine-row" type="button" class="px-2.5 py-1.5 rounded-lg border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-xs font-semibold text-emerald-800 flex items-center gap-1.5 transition">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i><span>Add Additional Machine</span>
+              </button>
+              <span id="fsr-active-row-hint" class="text-[11px] text-slate-400">Selector fills: Primary Machine</span>
+            </div>
+          </div>
+
+          <!-- Service Type -->
+          <div>
+            <span class="block text-xs font-semibold text-slate-600 mb-1.5">Service Type</span>
+            <div class="flex flex-wrap gap-3 text-xs">
+              <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="fsr-st-basic" class="rounded text-emerald-700" /> Basic Call</label>
+              <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="fsr-st-install" class="rounded text-emerald-700" /> Installation</label>
+              <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="fsr-st-pms" class="rounded text-emerald-700" /> Preventive Maintenance</label>
+              <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="fsr-st-train" class="rounded text-emerald-700" /> Training</label>
+              <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="fsr-st-other" class="rounded text-emerald-700" /> Others</label>
+            </div>
+          </div>
+
+          <!-- Trouble Reported & Found -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="fsr-tr" class="block text-xs font-semibold text-slate-600 mb-1">Trouble Reported (max 3 lines)</label>
+              <textarea id="fsr-tr" rows="3" placeholder="Line 1&#10;Line 2&#10;Line 3" class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs"></textarea>
+            </div>
+            <div>
+              <label for="fsr-tf" class="block text-xs font-semibold text-slate-600 mb-1">Trouble Found (max 3 lines)</label>
+              <textarea id="fsr-tf" rows="3" placeholder="Line 1&#10;Line 2&#10;Line 3" class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs"></textarea>
+            </div>
+          </div>
+
+          <!-- Work Performed -->
+          <div>
+            <label for="fsr-wp" class="block text-xs font-semibold text-slate-600 mb-1">Work Performed (maps to 11 template lines)</label>
+            <textarea id="fsr-wp" rows="5" placeholder="Enter work performed steps (one per line or paragraph)..." class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs"></textarea>
+          </div>
+
+          <div>
+            <label for="fsr-ms" class="block text-xs font-semibold text-slate-600 mb-1">Machine Status</label>
+            <input id="fsr-ms" type="text" placeholder="e.g. Operational / Up and Running" class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm" />
+          </div>
+
+          <!-- Spare Parts Table -->
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-xs font-semibold text-slate-600">Spare Parts Used (3 rows)</span>
+              <button id="btn-calc-parts" type="button" class="text-xs text-emerald-700 font-semibold hover:underline">Auto-Calculate Totals</button>
+            </div>
+            <div class="overflow-x-auto border border-slate-200 rounded-lg">
+              <table class="w-full text-xs">
+                <thead class="bg-slate-100 text-slate-600">
+                  <tr>
+                    <th class="p-1.5 text-left">Model</th>
+                    <th class="p-1.5 text-left w-14">Qty</th>
+                    <th class="p-1.5 text-left">Part No.</th>
+                    <th class="p-1.5 text-left">Description</th>
+                    <th class="p-1.5 text-left w-20">Unit Price</th>
+                    <th class="p-1.5 text-left w-20">Total</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  <tr>
+                    <td class="p-1"><input id="sp-model-1" type="text" class="w-full border border-slate-200 rounded px-1.5 py-1" /></td>
+                    <td class="p-1"><input id="sp-qty-1" type="number" min="0" class="w-full border border-slate-200 rounded px-1.5 py-1 sp-calc" /></td>
+                    <td class="p-1"><input id="sp-part-1" type="text" class="w-full border border-slate-200 rounded px-1.5 py-1" /></td>
+                    <td class="p-1"><input id="sp-desc-1" type="text" class="w-full border border-slate-200 rounded px-1.5 py-1" /></td>
+                    <td class="p-1"><input id="sp-price-1" type="number" min="0" step="0.01" class="w-full border border-slate-200 rounded px-1.5 py-1 sp-calc" /></td>
+                    <td class="p-1"><input id="sp-tot-1" type="text" class="w-full border border-slate-200 rounded px-1.5 py-1 bg-slate-50" /></td>
+                  </tr>
+                  <tr>
+                    <td class="p-1"><input id="sp-model-2" type="text" class="w-full border border-slate-200 rounded px-1.5 py-1" /></td>
+                    <td class="p-1"><input id="sp-qty-2" type="number" min="0" class="w-full border border-slate-200 rounded px-1.5 py-1 sp-calc" /></td>
+                    <td class="p-1"><input id="sp-part-2" type="text" class="w-full border border-slate-200 rounded px-1.5 py-1" /></td>
+                    <td class="p-1"><input id="sp-desc-2" type="text" class="w-full border border-slate-200 rounded px-1.5 py-1" /></td>
+                    <td class="p-1"><input id="sp-price-2" type="number" min="0" step="0.01" class="w-full border border-slate-200 rounded px-1.5 py-1 sp-calc" /></td>
+                    <td class="p-1"><input id="sp-tot-2" type="text" class="w-full border border-slate-200 rounded px-1.5 py-1 bg-slate-50" /></td>
+                  </tr>
+                  <tr>
+                    <td class="p-1"><input id="sp-model-3" type="text" class="w-full border border-slate-200 rounded px-1.5 py-1" /></td>
+                    <td class="p-1"><input id="sp-qty-3" type="number" min="0" class="w-full border border-slate-200 rounded px-1.5 py-1 sp-calc" /></td>
+                    <td class="p-1"><input id="sp-part-3" type="text" class="w-full border border-slate-200 rounded px-1.5 py-1" /></td>
+                    <td class="p-1"><input id="sp-desc-3" type="text" class="w-full border border-slate-200 rounded px-1.5 py-1" /></td>
+                    <td class="p-1"><input id="sp-price-3" type="number" min="0" step="0.01" class="w-full border border-slate-200 rounded px-1.5 py-1 sp-calc" /></td>
+                    <td class="p-1"><input id="sp-tot-3" type="text" class="w-full border border-slate-200 rounded px-1.5 py-1 bg-slate-50" /></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Charges & Billing -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <div>
+              <label for="fsr-csp" class="block text-xs font-medium text-slate-600 mb-1">Cost of Spare Parts</label>
+              <input id="fsr-csp" type="text" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs" />
+            </div>
+            <div>
+              <label for="fsr-svc-charge" class="block text-xs font-medium text-slate-600 mb-1">Service Charge</label>
+              <input id="fsr-svc-charge" type="number" min="0" step="0.01" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs sp-calc" />
+            </div>
+            <div>
+              <label for="fsr-vat" class="block text-xs font-medium text-slate-600 mb-1">12% VAT</label>
+              <input id="fsr-vat" type="text" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs bg-slate-50" />
+            </div>
+            <div>
+              <label for="fsr-total-amt" class="block text-xs font-medium text-slate-600 mb-1">Total Amount</label>
+              <input id="fsr-total-amt" type="text" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-semibold bg-slate-50" />
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-4 text-xs">
+            <span class="font-semibold text-slate-600">Parts Billing:</span>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="fsr-part-warranty" class="rounded" /> Warranty</label>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="fsr-part-charge" class="rounded" /> Chargeable</label>
+          </div>
+
+          <div>
+            <label for="fsr-comments" class="block text-xs font-semibold text-slate-600 mb-1">Comments (2 lines)</label>
+            <textarea id="fsr-comments" rows="2" class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs"></textarea>
+          </div>
+
+          <!-- Bottom Status Checkboxes -->
+          <div>
+            <span class="block text-xs font-semibold text-slate-600 mb-1.5">Service Classification &amp; Status</span>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
+              <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="fsr-bot-warranty" class="rounded" /> Warranty</label>
+              <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="fsr-bot-contract" class="rounded" /> Service Contract</label>
+              <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="fsr-bot-foc" class="rounded" /> Free of Charge</label>
+              <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="fsr-bot-charge" class="rounded" /> Chargeable</label>
+              <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="fsr-bot-cont" class="rounded" /> For Continuation</label>
+              <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="fsr-bot-comp" class="rounded" /> Job Completed</label>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-slate-100">
+            <div>
+              <label for="fsr-cust-sig" class="block text-xs font-medium text-slate-600 mb-1">Customer Name / Signature / Date</label>
+              <input id="fsr-cust-sig" type="text" class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm" />
+            </div>
+            <div>
+              <label for="fsr-fse-sig" class="block text-xs font-medium text-slate-600 mb-1">Serviced by (FSE Name)</label>
+              <input id="fsr-fse-sig" type="text" class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-slate-100">
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-xs font-semibold text-slate-700">Client Signature (Draw)</span>
+                <button type="button" id="btn-clear-fsr-client" class="text-xs text-rose-600 hover:underline font-medium">Clear</button>
+              </div>
+              <canvas id="sig-fsr-client" width="320" height="100" class="w-full h-24 bg-slate-50 border border-dashed border-slate-300 rounded-lg cursor-crosshair touch-none"></canvas>
+            </div>
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-xs font-semibold text-slate-700">Engineer Signature (Draw)</span>
+                <button type="button" id="btn-clear-fsr-eng" class="text-xs text-rose-600 hover:underline font-medium">Clear</button>
+              </div>
+              <canvas id="sig-fsr-eng" width="320" height="100" class="w-full h-24 bg-slate-50 border border-dashed border-slate-300 rounded-lg cursor-crosshair touch-none"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Live Exact PDF Template Preview -->
+        <div class="lg:col-span-6 bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-2 mb-3">
+            <h2 id="fsr-preview-title" class="text-sm font-bold text-slate-900">Template Preview (Recreated Original Format FSR)</h2>
+            <span id="fsr-preview-status" class="text-xs text-slate-500">Ready</span>
+          </div>
+          <div id="fsr-pdf-preview" class="pdf-canvas-wrap flex flex-col items-center gap-3 min-h-[400px] justify-center text-xs text-slate-400">
+            Loading original PDF template...
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: PMS CHECKLIST ==================== -->
+    <section id="tab-pms" class="hidden space-y-4">
+      <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div>
+            <label for="pms-eng-select" class="block text-xs font-semibold text-slate-600 mb-1">Select Engineer (Reported By)</label>
+            <select id="pms-eng-select" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white"></select>
+          </div>
+          <div>
+            <label for="pms-cli-select" class="block text-xs font-semibold text-slate-600 mb-1">Select Client (Hospital &amp; Keyperson)</label>
+            <select id="pms-cli-select" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white"></select>
+          </div>
+          <div class="flex items-end gap-2 flex-wrap">
+            <button id="btn-pms-preview" type="button" class="px-3 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 flex items-center gap-1.5">
+              <i data-lucide="eye" class="w-3.5 h-3.5"></i> Refresh PDF Preview
+            </button>
+            <button id="btn-pms-save" type="button" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-900 text-xs font-semibold text-white flex items-center gap-1.5">
+              <i data-lucide="save" class="w-3.5 h-3.5"></i> Save Record
+            </button>
+            <button id="btn-pms-email-save" type="button" class="px-3 py-2 rounded-lg bg-sky-700 hover:bg-sky-800 text-xs font-semibold text-white flex items-center gap-1.5">
+              <i data-lucide="mail" class="w-3.5 h-3.5"></i> Email &amp; Save
+            </button>
+            <button id="btn-pms-download" type="button" class="px-3 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-xs font-semibold text-white flex items-center gap-1.5">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i> Download Filled PDF
+            </button>
+            <button id="btn-pms-reset" type="button" class="px-3 py-2 rounded-lg border border-rose-200 text-rose-700 hover:bg-rose-50 text-xs font-semibold">Reset</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <!-- Left: PMS Form -->
+        <div class="lg:col-span-6 bg-white rounded-xl border border-slate-200 p-4 shadow-sm space-y-4">
+          <h2 class="text-sm font-bold text-slate-900 border-b border-slate-100 pb-2">Preventive Maintenance Report</h2>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="pms-fsr-no" class="block text-xs font-medium text-slate-600 mb-1">FSR No. (Synced with FSR)</label>
+              <input id="pms-fsr-no" type="text" placeholder="e.g. FSE01-2612-001" class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-mono font-semibold text-emerald-900" />
+            </div>
+            <div>
+              <label for="pms-date" class="block text-xs font-medium text-slate-600 mb-1">Date</label>
+              <input id="pms-date" type="date" class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm" />
+            </div>
+            <div class="sm:col-span-2">
+              <label for="pms-reported-by" class="block text-xs font-medium text-slate-600 mb-1">Reported by</label>
+              <input id="pms-reported-by" type="text" class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm" />
+            </div>
+            <div class="sm:col-span-2">
+              <label for="pms-cust-name" class="block text-xs font-medium text-slate-600 mb-1">Customer Name</label>
+              <input id="pms-cust-name" type="text" class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm" />
+            </div>
+            <div class="sm:col-span-2">
+              <label for="pms-cust-addr" class="block text-xs font-medium text-slate-600 mb-1">Customer Address</label>
+              <input id="pms-cust-addr" type="text" class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm" />
+            </div>
+            <div>
+              <label for="pms-tel" class="block text-xs font-medium text-slate-600 mb-1">Tel</label>
+              <input id="pms-tel" type="text" class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm" />
+            </div>
+            <div>
+              <label for="pms-install-date" class="block text-xs font-medium text-slate-600 mb-1">Installation Date</label>
+              <input id="pms-install-date" type="text" placeholder="YYYY-MM-DD" class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm" />
+            </div>
+            <div class="sm:col-span-2">
+              <label for="pms-env" class="block text-xs font-medium text-slate-600 mb-1">Environmental Conditions</label>
+              <input id="pms-env" type="text" placeholder="e.g. 22°C, 50% RH, Clean &amp; Air-conditioned" class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm" />
+            </div>
+          </div>
+
+          <!-- System Components Table -->
+          <div>
+            <h3 class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">System Components / Serial No.</h3>
+            <div class="space-y-2 text-xs" id="pms-components-container"></div>
+          </div>
+
+          <!-- 4 Checklist Sections -->
+          <div id="pms-checklists-container" class="space-y-3"></div>
+
+          <!-- Acknowledged By -->
+          <div class="pt-2 border-t border-slate-100">
+            <h3 class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Acknowledged By</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="pms-ack-name" class="block text-xs font-medium text-slate-600 mb-1">Hospital Keyperson</label>
+                <input id="pms-ack-name" type="text" class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm" />
+              </div>
+              <div>
+                <label for="pms-ack-pos" class="block text-xs font-medium text-slate-600 mb-1">Position</label>
+                <input id="pms-ack-pos" type="text" class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm" />
+              </div>
+              <div>
+                <label for="pms-ack-contact" class="block text-xs font-medium text-slate-600 mb-1">Contact No.</label>
+                <input id="pms-ack-contact" type="text" class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm" />
+              </div>
+              <div>
+                <label for="pms-ack-email" class="block text-xs font-medium text-slate-600 mb-1">Email Address</label>
+                <input id="pms-ack-email" type="email" class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm" />
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3 pt-3 border-t border-slate-100">
+              <div>
+                <div class="flex items-center justify-between mb-1">
+                  <span class="text-xs font-semibold text-slate-700">Client / Keyperson Signature</span>
+                  <button type="button" id="btn-clear-pms-client" class="text-xs text-rose-600 hover:underline font-medium">Clear</button>
+                </div>
+                <canvas id="sig-pms-client" width="320" height="100" class="w-full h-24 bg-slate-50 border border-dashed border-slate-300 rounded-lg cursor-crosshair touch-none"></canvas>
+              </div>
+              <div>
+                <div class="flex items-center justify-between mb-1">
+                  <span class="text-xs font-semibold text-slate-700">Engineer Signature</span>
+                  <button type="button" id="btn-clear-pms-eng" class="text-xs text-rose-600 hover:underline font-medium">Clear</button>
+                </div>
+                <canvas id="sig-pms-eng" width="320" height="100" class="w-full h-24 bg-slate-50 border border-dashed border-slate-300 rounded-lg cursor-crosshair touch-none"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Live Exact 2-Page PMS Preview -->
+        <div class="lg:col-span-6 bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-2 mb-3">
+            <h2 class="text-sm font-bold text-slate-900">Exact Template Preview (FSR_PMSCHECKLIST.pdf)</h2>
+            <span id="pms-preview-status" class="text-xs text-slate-500">Ready</span>
+          </div>
+          <div id="pms-pdf-preview" class="pdf-canvas-wrap flex flex-col items-center gap-4 min-h-[400px] justify-center text-xs text-slate-400">
+            Loading original PDF template...
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2B: X-RAY PMS CHECKLIST ==================== -->
+    <section id="tab-xray" class="hidden space-y-4">
+      <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm no-print">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div>
+            <label for="xray-eng-select" class="block text-xs font-semibold text-slate-600 mb-1">Select Engineer (Performed By)</label>
+            <select id="xray-eng-select" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white"></select>
+          </div>
+          <div>
+            <label for="xray-cli-select" class="block text-xs font-semibold text-slate-600 mb-1">Select Client (Hospital &amp; Keyperson)</label>
+            <select id="xray-cli-select" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white"></select>
+          </div>
+          <div class="flex items-end gap-2 flex-wrap">
+            <button id="btn-xray-all-passed" type="button" class="px-3 py-2 rounded-lg border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-xs font-semibold text-emerald-800 flex items-center gap-1.5">
+              <i data-lucide="check-square" class="w-3.5 h-3.5"></i> Mark All Passed
+            </button>
+            <button id="btn-xray-save" type="button" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-900 text-xs font-semibold text-white flex items-center gap-1.5">
+              <i data-lucide="save" class="w-3.5 h-3.5"></i> Save Record
+            </button>
+            <button id="btn-xray-email-save" type="button" class="px-3 py-2 rounded-lg bg-sky-700 hover:bg-sky-800 text-xs font-semibold text-white flex items-center gap-1.5">
+              <i data-lucide="mail" class="w-3.5 h-3.5"></i> Email &amp; Save
+            </button>
+            <button id="btn-xray-print" type="button" class="px-3 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-xs font-semibold text-white flex items-center gap-1.5">
+              <i data-lucide="printer" class="w-3.5 h-3.5"></i> Print / Save PDF
+            </button>
+            <button id="btn-xray-reset" type="button" class="px-3 py-2 rounded-lg border border-rose-200 text-rose-700 hover:bg-rose-50 text-xs font-semibold">Reset</button>
+          </div>
+        </div>
+        <div class="mt-2 pt-2 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+          <span>Template: <strong>FUJIFILM Preventive Maintenance Report — X-Ray Checklist</strong> (2-Page A4)</span>
+          <span id="xray-save-status" class="px-2 py-0.5 rounded bg-slate-100 text-slate-600 font-medium">Ready</span>
+        </div>
+      </div>
+
+      <div class="bg-slate-200/70 rounded-xl border border-slate-200 p-3 overflow-x-auto">
+        <div class="sheets-wrapper">
+    <!-- ==================== PAGE 1 ==================== -->
+    <section class="a4-page" id="page1">
+      <div>
+        <!-- FSR Unified Header & Logo -->
+        <div class="fsr-unified-hdr">
+          <div class="fsr-unified-hdr-left">
+            <div class="fsr-co-name">FUJIFILM PHILIPPINES INC.</div>
+            <div class="fsr-co-dept">Medical Business Systems</div>
+            <div class="fsr-co-addr">25F SM Aura Office Tower, 26th Street corner McKinley Parkway, Bonifacio Global City, Taguig, Philippines 1630</div>
+            <div class="fsr-co-tel"><strong>TEL:</strong> +632 570 2695 loc 211 &nbsp;&nbsp; <strong>FAX:</strong> +632 997 0637</div>
+          </div>
+          <div class="fsr-unified-hdr-right">
+            <div class="fsr-doc-title">PREVENTIVE MAINTENANCE REPORT<br />XRAY CHECKLIST</div>
+            <div class="fsr-meta-line">
+              <span>Date :</span>
+              <input type="date" data-field="report_date" />
+            </div>
+            <div class="fsr-meta-line">
+              <span>Performed by:</span>
+              <input type="text" data-field="performed_by" placeholder="Service Engineer Name" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Customer & Environmental Info -->
+        <table class="form-table">
+          <tr>
+            <td class="label-cell">CUSTOMER NAME</td>
+            <td colspan="3"><input type="text" class="cell-input" data-field="customer_name" /></td>
+          </tr>
+          <tr>
+            <td class="label-cell">CUSTOMER ADDRESS</td>
+            <td colspan="3"><input type="text" class="cell-input" data-field="customer_address" /></td>
+          </tr>
+          <tr>
+            <td class="label-cell">CONTACT #</td>
+            <td colspan="3"><input type="text" class="cell-input" data-field="contact_no" /></td>
+          </tr>
+          <tr>
+            <td class="label-cell">INSTALLATION DATE:</td>
+            <td colspan="3"><input type="text" class="cell-input" data-field="installation_date" /></td>
+          </tr>
+          <tr>
+            <td class="label-cell">* Environmental conditions:</td>
+            <td colspan="3"><input type="text" class="cell-input" data-field="env_conditions" /></td>
+          </tr>
+          <tr>
+            <td class="label-cell">AIR CONDITIONER:</td>
+            <td style="width: 26%;"><input type="text" class="cell-input" data-field="air_conditioner" /></td>
+            <td class="label-cell" style="width: 22%; white-space: normal;">TEMPERATURE MEASURED</td>
+            <td style="width: 28%;"><input type="text" class="cell-input" data-field="temperature_measured" /></td>
+          </tr>
+        </table>
+
+        <!-- Main System Component & Sections 1-4 -->
+        <div class="outer-double-box">
+          <table class="form-table">
+            <!-- Header -->
+            <tr>
+              <th colspan="6" style="text-align: center; font-size: 9pt; padding: 3px;">SYSTEM COMPONENT / SERIAL NO.</th>
+            </tr>
+            <!-- Unit / Serial / Remarks Header -->
+            <tr>
+              <th colspan="3" style="width: 60%; font-size: 8.5pt;">
+                UNIT (Please check the applicable &#9745;)
+              </th>
+              <th style="width: 20%; font-size: 8.5pt;">Serial No.</th>
+              <th colspan="2" style="width: 20%; font-size: 8.5pt;">Remarks<br />(Software ver.)</th>
+            </tr>
+            <!-- Unit Selection Row -->
+            <tr>
+              <td colspan="3" style="padding: 4px 6px;">
+                <div class="unit-layout">
+                  <span class="unit-system-label">XRAY SYSTEM</span>
+                  <div class="unit-models-grid">
+                    <div class="fgxr-group">
+                      <label class="chk-label" for="unitFgxrChk">FGXR-</label>
+                      <select id="unitFgxrModel" class="fgxr-select" data-field="unit_fgxr_model" aria-label="FGXR Model">
+                        <option value="">--</option>
+                        <option value="40S">40S</option>
+                        <option value="40">40</option>
+                        <option value="C40">C40</option>
+                        <option value="Others">Others</option>
+                      </select>
+                      <input type="text" id="unitFgxrOther" class="fgxr-other-input" data-field="unit_fgxr_other" placeholder="Specify" />
+                      <input type="checkbox" id="unitFgxrChk" class="box-chk unit-chk" data-field="unit_fgxr" />
+                    </div>
+                    <label class="chk-label">GOPLUS <input type="checkbox" class="box-chk unit-chk" data-field="unit_goplus" /></label>
+                    <label class="chk-label">NANO <input type="checkbox" class="box-chk unit-chk" data-field="unit_nano" /></label>
+                    <label class="chk-label">SKANMOBILE <input type="checkbox" class="box-chk unit-chk" data-field="unit_skanmobile" /></label>
+                    <label class="chk-label">XAIR <input type="checkbox" class="box-chk unit-chk" data-field="unit_xair" /></label>
+                    <label class="chk-label">CROSS <input type="checkbox" class="box-chk unit-chk" data-field="unit_cross" /></label>
+                  </div>
+                </div>
+              </td>
+              <td><textarea class="cell-input" rows="2" data-field="system_serial_no"></textarea></td>
+              <td colspan="2"><textarea class="cell-input" rows="2" data-field="system_remarks"></textarea></td>
+            </tr>
+
+            <!-- Legend Rows -->
+            <tr class="legend-row">
+              <td style="text-align: center; width: 14%;">&#39;&#9745;&#39; marking</td>
+              <td colspan="2" class="legend-italic" style="text-align: center;">Test item does meet the requirement</td>
+              <td style="text-align: center;">&#39;&#9746;&#39; marking</td>
+              <td colspan="2" class="legend-italic" style="text-align: center;">Test item does not meet the requirement</td>
+            </tr>
+            <tr class="legend-row">
+              <td style="text-align: center;">&#39;N/A&#39; marking</td>
+              <td colspan="2" class="legend-italic" style="text-align: center;">Test case does not apply to the test object</td>
+              <td colspan="3" class="legend-italic" style="text-align: center; text-decoration: underline;">Measurement value is actual test data</td>
+            </tr>
+
+            <!-- Section 1 Header -->
+            <tr>
+              <th colspan="6" style="text-align: left; padding-left: 20%; font-family: Arial, sans-serif; font-size: 9.5pt;">
+                1. Configuration of Unit
+              </th>
+            </tr>
+            <tr>
+              <th colspan="3" style="text-align: left; font-family: Arial, sans-serif; font-size: 9pt;">1. Composition</th>
+              <th style="font-size: 8.5pt;">Model</th>
+              <th colspan="2" style="font-size: 8.5pt;">S/N</th>
+            </tr>
+            <tr class="item-row">
+              <td style="font-weight: 700;">REPRESENTATIVE</td>
+              <td colspan="2" style="font-weight: 700;">DIAGNOSTIC X-RAY HIGH VOLTAGE GENERATOR</td>
+              <td><input type="text" class="cell-input" data-field="comp_rep_model" /></td>
+              <td colspan="2"><input type="text" class="cell-input" data-field="comp_rep_sn" /></td>
+            </tr>
+            <tr class="item-row">
+              <td rowspan="3" style="font-weight: 700;">PART</td>
+              <td style="text-align: center; width: 6%;">1</td>
+              <td style="font-weight: 700;">HIGH TENSION TANK</td>
+              <td><input type="text" class="cell-input" data-field="comp_p1_model" /></td>
+              <td colspan="2"><input type="text" class="cell-input" data-field="comp_p1_sn" /></td>
+            </tr>
+            <tr class="item-row">
+              <td style="text-align: center;">2</td>
+              <td style="font-weight: 700;">CONTROL CONSOLE</td>
+              <td><input type="text" class="cell-input" data-field="comp_p2_model" /></td>
+              <td colspan="2"><input type="text" class="cell-input" data-field="comp_p2_sn" /></td>
+            </tr>
+            <tr class="item-row">
+              <td style="text-align: center;">3</td>
+              <td style="font-weight: 700;">TUBE</td>
+              <td><input type="text" class="cell-input" data-field="comp_p3_model" /></td>
+              <td colspan="2"><input type="text" class="cell-input" data-field="comp_p3_sn" /></td>
+            </tr>
+
+            <!-- Section 2 Header -->
+            <tr>
+              <td colspan="4" class="section-header-row" style="vertical-align: bottom;">2. Test Procedure and Result</td>
+              <td colspan="2" class="verdict-header">
+                Verdict
+                <div style="display: flex; justify-content: space-around; margin-top: 2px;">
+                  <span>Passed</span>
+                  <span>Failed</span>
+                </div>
+              </td>
+            </tr>
+
+            <!-- Section 2 Items -->
+            <tr class="item-row">
+              <td colspan="4">2.1_Configuration Check</td>
+              <td class="verdict-cell"><input type="checkbox" class="box-chk state-pass" data-group="v_2_1" data-val="pass" /></td>
+              <td class="verdict-cell"><input type="checkbox" class="box-chk state-fail" data-group="v_2_1" data-val="fail" /></td>
+            </tr>
+            <tr class="item-row">
+              <td colspan="4">2.2_System Parameter Check</td>
+              <td class="verdict-cell"><input type="checkbox" class="box-chk state-pass" data-group="v_2_2" data-val="pass" /></td>
+              <td class="verdict-cell"><input type="checkbox" class="box-chk state-fail" data-group="v_2_2" data-val="fail" /></td>
+            </tr>
+            <tr class="item-row">
+              <td colspan="4">2.3_KV Calibration</td>
+              <td class="verdict-cell"><input type="checkbox" class="box-chk state-pass" data-group="v_2_3" data-val="pass" /></td>
+              <td class="verdict-cell"><input type="checkbox" class="box-chk state-fail" data-group="v_2_3" data-val="fail" /></td>
+            </tr>
+            <tr class="item-row">
+              <td colspan="4">2.4_mA Calibration</td>
+              <td class="verdict-cell"><input type="checkbox" class="box-chk state-pass" data-group="v_2_4" data-val="pass" /></td>
+              <td class="verdict-cell"><input type="checkbox" class="box-chk state-fail" data-group="v_2_4" data-val="fail" /></td>
+            </tr>
+            <tr class="item-row">
+              <td colspan="4">2.5_Electrical Safety Inspection</td>
+              <td class="verdict-cell"><input type="checkbox" class="box-chk state-pass" data-group="v_2_5" data-val="pass" /></td>
+              <td class="verdict-cell"><input type="checkbox" class="box-chk state-fail" data-group="v_2_5" data-val="fail" /></td>
+            </tr>
+            <tr class="item-row">
+              <td colspan="4">2.6_Console Display Check</td>
+              <td class="verdict-cell"><input type="checkbox" class="box-chk state-pass" data-group="v_2_6" data-val="pass" /></td>
+              <td class="verdict-cell"><input type="checkbox" class="box-chk state-fail" data-group="v_2_6" data-val="fail" /></td>
+            </tr>
+            <tr class="item-row">
+              <td colspan="4">2.7_Label and Symbol Check</td>
+              <td class="verdict-cell"><input type="checkbox" class="box-chk state-pass" data-group="v_2_7" data-val="pass" /></td>
+              <td class="verdict-cell"><input type="checkbox" class="box-chk state-fail" data-group="v_2_7" data-val="fail" /></td>
+            </tr>
+            <tr class="item-row">
+              <td colspan="4">2.8_AEC Interface</td>
+              <td class="verdict-cell"><input type="checkbox" class="box-chk state-pass" data-group="v_2_8" data-val="pass" /></td>
+              <td class="verdict-cell"><input type="checkbox" class="box-chk state-fail" data-group="v_2_8" data-val="fail" /></td>
+            </tr>
+            <tr class="item-row">
+              <td colspan="4">2.9_DR Interface</td>
+              <td class="verdict-cell"><input type="checkbox" class="box-chk state-pass" data-group="v_2_9" data-val="pass" /></td>
+              <td class="verdict-cell"><input type="checkbox" class="box-chk state-fail" data-group="v_2_9" data-val="fail" /></td>
+            </tr>
+            <tr class="item-row">
+              <td colspan="4">2.10_Date, Time Setting</td>
+              <td class="verdict-cell"><input type="checkbox" class="box-chk state-pass" data-group="v_2_10" data-val="pass" /></td>
+              <td class="verdict-cell"><input type="checkbox" class="box-chk state-fail" data-group="v_2_10" data-val="fail" /></td>
+            </tr>
+            <tr class="item-row">
+              <td colspan="4">2.11_External Interface Test</td>
+              <td class="verdict-cell"><input type="checkbox" class="box-chk state-pass" data-group="v_2_11" data-val="pass" /></td>
+              <td class="verdict-cell"><input type="checkbox" class="box-chk state-fail" data-group="v_2_11" data-val="fail" /></td>
+            </tr>
+
+            <!-- Section 3 -->
+            <tr class="section-header-row">
+              <td colspan="4">3. Remote Diagnosis Test</td>
+              <td class="verdict-cell"><input type="checkbox" class="box-chk state-pass" data-group="v_3" data-val="pass" /></td>
+              <td class="verdict-cell"><input type="checkbox" class="box-chk state-fail" data-group="v_3" data-val="fail" /></td>
+            </tr>
+
+            <!-- Section 4 -->
+            <tr class="section-header-row">
+              <td colspan="4">4. System Diagnosis</td>
+              <td class="verdict-cell"><input type="checkbox" class="box-chk state-pass" data-group="v_4" data-val="pass" /></td>
+              <td class="verdict-cell"><input type="checkbox" class="box-chk state-fail" data-group="v_4" data-val="fail" /></td>
+            </tr>
+            <tr class="item-row">
+              <td colspan="4">4.1_Power Supply Diagnosis</td>
+              <td class="verdict-cell"><input type="checkbox" class="box-chk state-pass" data-group="v_4_1" data-val="pass" /></td>
+              <td class="verdict-cell"><input type="checkbox" class="box-chk state-fail" data-group="v_4_1" data-val="fail" /></td>
+            </tr>
+            <tr class="item-row">
+              <td colspan="4">4.2_Filament Current Diagnosis</td>
+              <td class="verdict-cell"><input type="checkbox" class="box-chk state-pass" data-group="v_4_2" data-val="pass" /></td>
+              <td class="verdict-cell"><input type="checkbox" class="box-chk state-fail" data-group="v_4_2" data-val="fail" /></td>
+            </tr>
+            <tr class="item-row">
+              <td colspan="4">4.3_Tube Rotor Current Diagnosis</td>
+              <td class="verdict-cell"><input type="checkbox" class="box-chk state-pass" data-group="v_4_3" data-val="pass" /></td>
+              <td class="verdict-cell"><input type="checkbox" class="box-chk state-fail" data-group="v_4_3" data-val="fail" /></td>
+            </tr>
+
+            <!-- Test Result -->
+            <tr class="section-header-row">
+              <td colspan="4">Test Result</td>
+              <td class="verdict-cell"><input type="checkbox" class="box-chk state-pass" data-group="v_test_result" data-val="pass" /></td>
+              <td class="verdict-cell"><input type="checkbox" class="box-chk state-fail" data-group="v_test_result" data-val="fail" /></td>
+            </tr>
+          </table>
+        </div>
+      </div>
+
+      <!-- Page 1 Footer -->
+      <div class="page-footer">
+        <div class="company-name">FUJIFILM Philippines Inc.</div>
+        <div>25th Floor SM Aura Tower, 26th St. corner McKinley Parkway, Taguig City, Philippines</div>
+        <div>T: (+632) 570 2695 F: (+632) 997 0637</div>
+        <div>Email: <span style="color: #0563c1; text-decoration: underline;">customerservice@fujifilm.com</span></div>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 2 ==================== -->
+    <section class="a4-page" id="page2">
+      <div>
+        <!-- FSR Unified Header & Logo (Page 2) -->
+        <div class="fsr-unified-hdr" style="margin-bottom: 8px;">
+          <div class="fsr-unified-hdr-left" style="padding: 4px 10px;">
+            <div class="fsr-co-name" style="font-size: 9.5px;">FUJIFILM PHILIPPINES INC. &mdash; Medical Business Systems</div>
+          </div>
+          <div class="fsr-unified-hdr-right" style="padding: 4px 10px;">
+            <div class="fsr-doc-title" style="font-size: 10px; margin-bottom: 0;">XRAY CHECKLIST (Page 2 of 2)</div>
+          </div>
+        </div>
+
+        <!-- Sections 5 & 6 Table -->
+        <table class="form-table" style="border: 1.5px solid #000; margin-bottom: 14px;">
+          <tr>
+            <td class="section-header-row" style="width: 82%;">5. Configuration of electricity and generator installation environment</td>
+            <td colspan="2" class="verdict-header" style="width: 18%;">
+              Verdict
+              <div style="display: flex; justify-content: space-around; margin-top: 2px;">
+                <span>Passed</span>
+                <span>Failed</span>
+              </div>
+            </td>
+          </tr>
+          <tr class="item-row">
+            <td>5.1_Check line voltage whether voltage range within &plusmn;10%.</td>
+            <td class="verdict-cell"><input type="checkbox" class="box-chk state-pass" data-group="v_5_1" data-val="pass" /></td>
+            <td class="verdict-cell"><input type="checkbox" class="box-chk state-fail" data-group="v_5_1" data-val="fail" /></td>
+          </tr>
+          <tr class="item-row">
+            <td>5.2_Check main circuit breaker whether it work normal.</td>
+            <td class="verdict-cell"><input type="checkbox" class="box-chk state-pass" data-group="v_5_2" data-val="pass" /></td>
+            <td class="verdict-cell"><input type="checkbox" class="box-chk state-fail" data-group="v_5_2" data-val="fail" /></td>
+          </tr>
+          <tr class="item-row">
+            <td>5.3_Check main cable connection between main circuit breaker and generator input.</td>
+            <td class="verdict-cell"><input type="checkbox" class="box-chk state-pass" data-group="v_5_3" data-val="pass" /></td>
+            <td class="verdict-cell"><input type="checkbox" class="box-chk state-fail" data-group="v_5_3" data-val="fail" /></td>
+          </tr>
+          <tr class="item-row">
+            <td>5.4_Check generator main cabinet is there any dust and watery material on the generator.</td>
+            <td class="verdict-cell"><input type="checkbox" class="box-chk state-pass" data-group="v_5_4" data-val="pass" /></td>
+            <td class="verdict-cell"><input type="checkbox" class="box-chk state-fail" data-group="v_5_4" data-val="fail" /></td>
+          </tr>
+          <tr class="item-row">
+            <td>5.5_Check around of generator is there any a lot of wet floor.</td>
+            <td class="verdict-cell"><input type="checkbox" class="box-chk state-pass" data-group="v_5_5" data-val="pass" /></td>
+            <td class="verdict-cell"><input type="checkbox" class="box-chk state-fail" data-group="v_5_5" data-val="fail" /></td>
+          </tr>
+          <tr class="item-row">
+            <td>5.6_Clean and re-grease all HV connections using vapor proof compound.</td>
+            <td class="verdict-cell"><input type="checkbox" class="box-chk state-pass" data-group="v_5_6" data-val="pass" /></td>
+            <td class="verdict-cell"><input type="checkbox" class="box-chk state-fail" data-group="v_5_6" data-val="fail" /></td>
+          </tr>
+          <tr class="item-row">
+            <td>5.7_Check that all HV connection are tight.</td>
+            <td class="verdict-cell"><input type="checkbox" class="box-chk state-pass" data-group="v_5_7" data-val="pass" /></td>
+            <td class="verdict-cell"><input type="checkbox" class="box-chk state-fail" data-group="v_5_7" data-val="fail" /></td>
+          </tr>
+          <tr class="item-row">
+            <td>5.8_Clean the control console and main cabinet as needed.</td>
+            <td class="verdict-cell"><input type="checkbox" class="box-chk state-pass" data-group="v_5_8" data-val="pass" /></td>
+            <td class="verdict-cell"><input type="checkbox" class="box-chk state-fail" data-group="v_5_8" data-val="fail" /></td>
+          </tr>
+
+          <!-- Section 6 -->
+          <tr class="section-header-row">
+            <td>6. Function of Control console and environment(Display console)</td>
+            <td class="verdict-cell"><input type="checkbox" class="box-chk state-pass" data-group="v_6" data-val="pass" /></td>
+            <td class="verdict-cell"><input type="checkbox" class="box-chk state-fail" data-group="v_6" data-val="fail" /></td>
+          </tr>
+          <tr class="item-row">
+            <td>6.1_Check power on/off buttons function.</td>
+            <td class="verdict-cell"><input type="checkbox" class="box-chk state-pass" data-group="v_6_1" data-val="pass" /></td>
+            <td class="verdict-cell"><input type="checkbox" class="box-chk state-fail" data-group="v_6_1" data-val="fail" /></td>
+          </tr>
+          <tr class="item-row">
+            <td>6.2_Check image receptor(Bucky) selection button and indicators.</td>
+            <td class="verdict-cell"><input type="checkbox" class="box-chk state-pass" data-group="v_6_2" data-val="pass" /></td>
+            <td class="verdict-cell"><input type="checkbox" class="box-chk state-fail" data-group="v_6_2" data-val="fail" /></td>
+          </tr>
+          <tr class="item-row">
+            <td>6.3_Check Film/Screen selection button and indicators(On/Off optional AEC function).</td>
+            <td class="verdict-cell"><input type="checkbox" class="box-chk state-pass" data-group="v_6_3" data-val="pass" /></td>
+            <td class="verdict-cell"><input type="checkbox" class="box-chk state-fail" data-group="v_6_3" data-val="fail" /></td>
+          </tr>
+          <tr class="item-row">
+            <td>6.4_Check AEC field selection button and indicators(active only with AEC option).</td>
+            <td class="verdict-cell"><input type="checkbox" class="box-chk state-pass" data-group="v_6_4" data-val="pass" /></td>
+            <td class="verdict-cell"><input type="checkbox" class="box-chk state-fail" data-group="v_6_4" data-val="fail" /></td>
+          </tr>
+          <tr class="item-row">
+            <td>6.5_Check RESET, APR, ms/mAs selection button.</td>
+            <td class="verdict-cell"><input type="checkbox" class="box-chk state-pass" data-group="v_6_5" data-val="pass" /></td>
+            <td class="verdict-cell"><input type="checkbox" class="box-chk state-fail" data-group="v_6_5" data-val="fail" /></td>
+          </tr>
+          <tr class="item-row">
+            <td>6.6_Check State indicators (small focal spot, large focal spot, stand-by, warning, error).</td>
+            <td class="verdict-cell"><input type="checkbox" class="box-chk state-pass" data-group="v_6_6" data-val="pass" /></td>
+            <td class="verdict-cell"><input type="checkbox" class="box-chk state-fail" data-group="v_6_6" data-val="fail" /></td>
+          </tr>
+          <tr class="item-row">
+            <td>6.7_Check Function button concerned about graphic LCD display include APR controls.</td>
+            <td class="verdict-cell"><input type="checkbox" class="box-chk state-pass" data-group="v_6_7" data-val="pass" /></td>
+            <td class="verdict-cell"><input type="checkbox" class="box-chk state-fail" data-group="v_6_7" data-val="fail" /></td>
+          </tr>
+          <tr class="item-row">
+            <td>6.8_Check PREP and X-RAY Exposure indicators.</td>
+            <td class="verdict-cell"><input type="checkbox" class="box-chk state-pass" data-group="v_6_8" data-val="pass" /></td>
+            <td class="verdict-cell"><input type="checkbox" class="box-chk state-fail" data-group="v_6_8" data-val="fail" /></td>
+          </tr>
+          <tr class="item-row">
+            <td>6.9_Check MENU, SET, ESC buttons.</td>
+            <td class="verdict-cell"><input type="checkbox" class="box-chk state-pass" data-group="v_6_9" data-val="pass" /></td>
+            <td class="verdict-cell"><input type="checkbox" class="box-chk state-fail" data-group="v_6_9" data-val="fail" /></td>
+          </tr>
+          <tr class="item-row">
+            <td>6.10_Check PREP and X-RAY Exposure buttons.</td>
+            <td class="verdict-cell"><input type="checkbox" class="box-chk state-pass" data-group="v_6_10" data-val="pass" /></td>
+            <td class="verdict-cell"><input type="checkbox" class="box-chk state-fail" data-group="v_6_10" data-val="fail" /></td>
+          </tr>
+          <tr class="item-row">
+            <td>6.11_Check Radiography control buttons (kV, mA, exposure time/mAs).</td>
+            <td class="verdict-cell"><input type="checkbox" class="box-chk state-pass" data-group="v_6_11" data-val="pass" /></td>
+            <td class="verdict-cell"><input type="checkbox" class="box-chk state-fail" data-group="v_6_11" data-val="fail" /></td>
+          </tr>
+          <tr class="item-row">
+            <td>6.12_Check Graphic LCD display</td>
+            <td class="verdict-cell"><input type="checkbox" class="box-chk state-pass" data-group="v_6_12" data-val="pass" /></td>
+            <td class="verdict-cell"><input type="checkbox" class="box-chk state-fail" data-group="v_6_12" data-val="fail" /></td>
+          </tr>
+        </table>
+
+        <!-- Sections 7 & 8 Table -->
+        <table class="form-table" style="border: 1.5px solid #000; margin-bottom: 10px;">
+          <tr>
+            <td class="section-header-row" style="width: 82%;">7. Function of Control console and environment(Display console)</td>
+            <td colspan="2" class="verdict-header" style="width: 18%;">
+              Verdict
+              <div style="display: flex; justify-content: space-around; margin-top: 2px;">
+                <span>Passed</span>
+                <span>Failed</span>
+              </div>
+            </td>
+          </tr>
+          <tr class="item-row">
+            <td>7.1_Check Graphic LCD contrast and backlight.</td>
+            <td class="verdict-cell"><input type="checkbox" class="box-chk state-pass" data-group="v_7_1" data-val="pass" /></td>
+            <td class="verdict-cell"><input type="checkbox" class="box-chk state-fail" data-group="v_7_1" data-val="fail" /></td>
+          </tr>
+          <tr class="item-row">
+            <td>Adjust back light contrast as referring picture, if it is necessary.</td>
+            <td class="verdict-cell"><input type="checkbox" class="box-chk state-pass" data-group="v_7_1b" data-val="pass" /></td>
+            <td class="verdict-cell"><input type="checkbox" class="box-chk state-fail" data-group="v_7_1b" data-val="fail" /></td>
+          </tr>
+          <tr class="item-row">
+            <td>7.2_Check Exposure hand switch function and helical cable status.</td>
+            <td class="verdict-cell"><input type="checkbox" class="box-chk state-pass" data-group="v_7_2" data-val="pass" /></td>
+            <td class="verdict-cell"><input type="checkbox" class="box-chk state-fail" data-group="v_7_2" data-val="fail" /></td>
+          </tr>
+          <tr class="item-row">
+            <td>7.3_Check communication cable connection referring picture below.</td>
+            <td class="verdict-cell"><input type="checkbox" class="box-chk state-pass" data-group="v_7_3" data-val="pass" /></td>
+            <td class="verdict-cell"><input type="checkbox" class="box-chk state-fail" data-group="v_7_3" data-val="fail" /></td>
+          </tr>
+          <tr class="item-row">
+            <td>7.4_Check APR Data to be set normal.</td>
+            <td class="verdict-cell"><input type="checkbox" class="box-chk state-pass" data-group="v_7_4" data-val="pass" /></td>
+            <td class="verdict-cell"><input type="checkbox" class="box-chk state-fail" data-group="v_7_4" data-val="fail" /></td>
+          </tr>
+
+          <!-- Section 8 -->
+          <tr>
+            <td class="section-header-row">8. Generator function Check</td>
+            <td colspan="2" class="verdict-header">
+              Verdict
+              <div style="display: flex; justify-content: space-around; margin-top: 2px;">
+                <span>Passed</span>
+                <span>Failed</span>
+              </div>
+            </td>
+          </tr>
+          <tr class="item-row">
+            <td>8.1_Check Bucky1 function during ready or Exposure.</td>
+            <td class="verdict-cell"><input type="checkbox" class="box-chk state-pass" data-group="v_8_1" data-val="pass" /></td>
+            <td class="verdict-cell"><input type="checkbox" class="box-chk state-fail" data-group="v_8_1" data-val="fail" /></td>
+          </tr>
+          <tr class="item-row">
+            <td>8.2_Check Bucky2 function during ready or Exposure.</td>
+            <td class="verdict-cell"><input type="checkbox" class="box-chk state-pass" data-group="v_8_2" data-val="pass" /></td>
+            <td class="verdict-cell"><input type="checkbox" class="box-chk state-fail" data-group="v_8_2" data-val="fail" /></td>
+          </tr>
+          <tr class="item-row">
+            <td>8.3_Check Rotor is running during Preparation(Ready).</td>
+            <td class="verdict-cell"><input type="checkbox" class="box-chk state-pass" data-group="v_8_3" data-val="pass" /></td>
+            <td class="verdict-cell"><input type="checkbox" class="box-chk state-fail" data-group="v_8_3" data-val="fail" /></td>
+          </tr>
+          <tr class="item-row">
+            <td>8.4_Check Exposure.</td>
+            <td class="verdict-cell"><input type="checkbox" class="box-chk state-pass" data-group="v_8_4" data-val="pass" /></td>
+            <td class="verdict-cell"><input type="checkbox" class="box-chk state-fail" data-group="v_8_4" data-val="fail" /></td>
+          </tr>
+          <tr class="item-row">
+            <td>8.5_Check Collimator lamp voltage come out.</td>
+            <td class="verdict-cell"><input type="checkbox" class="box-chk state-pass" data-group="v_8_5" data-val="pass" /></td>
+            <td class="verdict-cell"><input type="checkbox" class="box-chk state-fail" data-group="v_8_5" data-val="fail" /></td>
+          </tr>
+          <tr class="item-row">
+            <td>8.6_Check Lock voltage come out.</td>
+            <td class="verdict-cell"><input type="checkbox" class="box-chk state-pass" data-group="v_8_6" data-val="pass" /></td>
+            <td class="verdict-cell"><input type="checkbox" class="box-chk state-fail" data-group="v_8_6" data-val="fail" /></td>
+          </tr>
+          <tr class="item-row">
+            <td>8.7_Check External voltage come out such as AC110V,AC230V.</td>
+            <td class="verdict-cell"><input type="checkbox" class="box-chk state-pass" data-group="v_8_7" data-val="pass" /></td>
+            <td class="verdict-cell"><input type="checkbox" class="box-chk state-fail" data-group="v_8_7" data-val="fail" /></td>
+          </tr>
+          <tr class="item-row">
+            <td>8.8_Check Warning light(Room light) function is normal.</td>
+            <td class="verdict-cell"><input type="checkbox" class="box-chk state-pass" data-group="v_8_8" data-val="pass" /></td>
+            <td class="verdict-cell"><input type="checkbox" class="box-chk state-fail" data-group="v_8_8" data-val="fail" /></td>
+          </tr>
+          <tr class="item-row">
+            <td>8.9_Check Door interlock.</td>
+            <td class="verdict-cell"><input type="checkbox" class="box-chk state-pass" data-group="v_8_9" data-val="pass" /></td>
+            <td class="verdict-cell"><input type="checkbox" class="box-chk state-fail" data-group="v_8_9" data-val="fail" /></td>
+          </tr>
+          <tr class="item-row">
+            <td>8.10_Check External interlock.</td>
+            <td class="verdict-cell"><input type="checkbox" class="box-chk state-pass" data-group="v_8_10" data-val="pass" /></td>
+            <td class="verdict-cell"><input type="checkbox" class="box-chk state-fail" data-group="v_8_10" data-val="fail" /></td>
+          </tr>
+          <tr class="item-row">
+            <td>8.11_Check thermal sensor work after disconnect TH,TH wires from tube or<br />&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;X-ray terminal block of GXR-Generator.</td>
+            <td class="verdict-cell"><input type="checkbox" class="box-chk state-pass" data-group="v_8_11" data-val="pass" /></td>
+            <td class="verdict-cell"><input type="checkbox" class="box-chk state-fail" data-group="v_8_11" data-val="fail" /></td>
+          </tr>
+          <tr class="section-header-row" style="font-size: 9.5pt;">
+            <td style="padding: 4px 8px;">Overall Test</td>
+            <td class="verdict-cell"><input type="checkbox" class="box-chk state-pass" data-group="v_overall" data-val="pass" /></td>
+            <td class="verdict-cell"><input type="checkbox" class="box-chk state-fail" data-group="v_overall" data-val="fail" /></td>
+          </tr>
+        </table>
+
+        <!-- Acknowledged By -->
+        <div class="ack-section">
+          <div class="ack-title">Acknowledged by:</div>
+          <div class="ack-grid">
+            <span class="ack-label">Hospital Keyperson:</span>
+            <input type="text" class="line-input" data-field="ack_keyperson" />
+
+            <span class="ack-label">Position:</span>
+            <input type="text" class="line-input" data-field="ack_position" />
+
+            <span class="ack-label">Contact No:</span>
+            <input type="text" class="line-input" data-field="ack_contact" />
+
+            <span class="ack-label">Email Address:</span>
+            <input type="email" class="line-input" data-field="ack_email" />
+
+            <div class="sig-pad-wrap">
+              <canvas id="clientSigCanvas" class="sig-canvas" width="260" height="68"></canvas>
+              <div class="sig-caption">
+                <span>Signature over Printed Name</span>
+                <button type="button" class="sig-clear-btn no-print" id="btnClearSig">Clear Sig</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Page 2 Footer -->
+      <div class="page-footer">
+        <div class="company-name">FUJIFILM Philippines Inc.</div>
+        <div>25th Floor SM Aura Tower, 26th St. corner McKinley Parkway, Taguig City, Philippines</div>
+        <div>T: (+632) 570 2695 F: (+632) 997 0637</div>
+        <div>Email: <span style="color: #0563c1; text-decoration: underline;">customerservice@fujifilm.com</span></div>
+      </div>
+    </section>
+  </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2C: INSTALLATION REPORT ==================== -->
+    <section id="tab-install" class="hidden space-y-4">
+      <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm no-print">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div>
+            <label for="install-eng-select" class="block text-xs font-semibold text-slate-600 mb-1">Select Engineer (Installed / Reported By)</label>
+            <select id="install-eng-select" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white"></select>
+          </div>
+          <div>
+            <label for="install-cli-select" class="block text-xs font-semibold text-slate-600 mb-1">Select Client (Hospital &amp; Keyperson)</label>
+            <select id="install-cli-select" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white"></select>
+          </div>
+          <div class="flex items-end gap-2 flex-wrap">
+            <button id="btn-install-save" type="button" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-900 text-xs font-semibold text-white flex items-center gap-1.5">
+              <i data-lucide="save" class="w-3.5 h-3.5"></i> Save Record
+            </button>
+            <button id="btn-install-email-save" type="button" class="px-3 py-2 rounded-lg bg-sky-700 hover:bg-sky-800 text-xs font-semibold text-white flex items-center gap-1.5">
+              <i data-lucide="mail" class="w-3.5 h-3.5"></i> Email &amp; Save
+            </button>
+            <button id="btn-install-print" type="button" class="px-3 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-xs font-semibold text-white flex items-center gap-1.5">
+              <i data-lucide="printer" class="w-3.5 h-3.5"></i> Print / Save PDF
+            </button>
+            <button id="btn-install-reset" type="button" class="px-3 py-2 rounded-lg border border-rose-200 text-rose-700 hover:bg-rose-50 text-xs font-semibold">Reset</button>
+          </div>
+        </div>
+        <div class="mt-2 pt-2 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+          <span>Template: <strong>FUJIFILM Installation Report</strong> (A4 Portrait)</span>
+          <span id="install-save-status" class="px-2 py-0.5 rounded bg-slate-100 text-slate-600 font-medium">Ready</span>
+        </div>
+      </div>
+
+      <div class="bg-slate-200/70 rounded-xl border border-slate-200 p-3 overflow-x-auto">
+        <div class="page-sheet">
+    <!-- Main Form Frame -->
+    <div class="outer-box">
+      <!-- FSR Unified Header & Logo -->
+      <div class="fsr-unified-hdr">
+        <div class="fsr-unified-hdr-left">
+          <div class="fsr-co-name">FUJIFILM PHILIPPINES INC.</div>
+          <div class="fsr-co-dept">Medical Business Systems</div>
+          <div class="fsr-co-addr">25F SM Aura Office Tower, 26th Street corner McKinley Parkway, Bonifacio Global City, Taguig, Philippines 1630</div>
+          <div class="fsr-co-tel"><strong>TEL:</strong> +632 570 2695 loc 211 &nbsp;&nbsp; <strong>FAX:</strong> +632 997 0637</div>
+        </div>
+        <div class="fsr-unified-hdr-right">
+          <div class="fsr-doc-title">INSTALLATION REPORT</div>
+          <div class="fsr-meta-line">
+            <label>Date:</label>
+            <input type="text" data-install-field="report_date">
+          </div>
+          <div class="fsr-meta-line">
+            <label>Installed/Reported by:</label>
+            <input type="text" data-install-field="installed_by">
+          </div>
+        </div>
+      </div>
+
+      <!-- Customer & Installation Info -->
+      <div class="customer-block">
+        <div class="bullet-row">
+          <span class="bullet-dot">&bull;</span>
+          <span>CUSTOMER NAME:</span>
+          <input type="text" class="inline-fill" data-install-field="customer_name">
+        </div>
+        <div class="sub-indent">
+          <span>[HOSPITAL NAME]:</span>
+          <input type="text" class="inline-fill" data-install-field="hospital_name">
+        </div>
+        <div class="bullet-row">
+          <span class="bullet-dot">&bull;</span>
+          <span>CUSTOMER ADDRESS:</span>
+          <input type="text" class="inline-fill" data-install-field="customer_address">
+        </div>
+        <div class="bullet-row">
+          <span class="bullet-dot">&bull;</span>
+          <span>TEL:</span>
+          <input type="text" class="inline-fill" data-install-field="tel">
+        </div>
+        <div class="bullet-row">
+          <span class="bullet-dot">&bull;</span>
+          <span>INSTALLATION DATE:</span>
+          <input type="text" class="inline-fill" data-install-field="installation_date">
+        </div>
+        <div class="bullet-row">
+          <span class="bullet-dot">&bull;</span>
+          <span style="margin-right: 18px;">PERFORMANCE CHECK:</span>
+          <label class="cb-label" style="margin-right: 18px;"><input type="checkbox" data-install-field="perf_done"> DONE</label>
+          <label class="cb-label"><input type="checkbox" data-install-field="perf_not_done"> NOT YET DONE (REASON:</label>
+          <input type="text" class="inline-fill" data-install-field="perf_reason">
+          <span>)</span>
+        </div>
+        <div class="bullet-row">
+          <span class="bullet-dot">&bull;</span>
+          <span style="margin-right: 68px;">INITIAL OPERATION AFTER INSTALLATION:</span>
+          <label class="cb-label" style="margin-right: 85px;"><input type="checkbox" data-install-field="init_good"> GOOD</label>
+          <label class="cb-label"><input type="checkbox" data-install-field="init_problem"> PROBLEM</label>
+        </div>
+        <div class="bullet-row">
+          <span class="bullet-dot">&bull;</span>
+          <span>PROBLEM DETAIL &amp; FINAL RESULT (IF NEEDED):</span>
+        </div>
+        <textarea class="problem-textarea" data-install-field="problem_detail"></textarea>
+
+        <div class="bullet-row">
+          <span class="bullet-dot">&bull;</span>
+          <span>Environmental conditions:</span>
+        </div>
+        <div class="env-grid">
+          <div class="env-col">
+            <span>AIR CONDITIONER:</span>
+            <input type="text" class="inline-fill" data-install-field="air_conditioner">
+          </div>
+          <div class="env-col">
+            <span>TEMPERATURE MEASURED:</span>
+            <input type="text" class="inline-fill" data-install-field="temperature_measured">
+          </div>
+        </div>
+      </div>
+
+      <!-- System Component / Serial No. Table with Dependent Dropdowns -->
+      <div class="component-header-banner">SYSTEM COMPONENT / SERIAL NO.</div>
+      <table class="comp-table" id="equipmentTable">
+        <colgroup>
+          <col style="width: 21%;">
+          <col style="width: 23%;">
+          <col style="width: 21%;">
+          <col style="width: 19%;">
+          <col style="width: 16%;">
+        </colgroup>
+        <thead>
+          <tr>
+            <th>Category</th>
+            <th>Machine Unit</th>
+            <th>Model</th>
+            <th>Serial No.</th>
+            <th>Remarks<br>(Software ver.)</th>
+          </tr>
+        </thead>
+        <tbody id="equipmentBody">
+        </tbody>
+      </table>
+      <div class="table-actions">
+        <span style="font-family: Arial, sans-serif; font-size: 10px; color: #555;">Select Category to filter Machine Unit &amp; Model dropdowns</span>
+        <button type="button" id="btn-install-add-row" class="row-btn">+ Add Equipment Row</button>
+      </div>
+
+      <!-- Quality Assurance, Others & Acknowledgment -->
+      <div class="bottom-section">
+        <div class="qa-title">Quality Assurance</div>
+        <div class="qa-box">
+          <div class="qa-line">
+            <span>Customer Satisfaction after Installation:</span>
+            <input type="text" class="inline-fill" data-install-field="qa_satisfaction">
+          </div>
+          <div class="qa-line">
+            <span>Customer Comments:</span>
+            <input type="text" class="inline-fill" data-install-field="qa_comments">
+          </div>
+        </div>
+
+        <div class="others-title">OTHERS</div>
+        <div class="others-desc">Important information for application/service and re-installation information.</div>
+        <textarea class="others-textarea" data-install-field="others_info"></textarea>
+
+        <div class="ack-block">
+          <div class="ack-heading">Acknowledged by:</div>
+          <div class="ack-field">
+            <label>Hospital Key person:</label>
+            <input type="text" class="inline-fill" data-install-field="ack_keyperson">
+          </div>
+          <div class="ack-field">
+            <label>Position:</label>
+            <input type="text" class="inline-fill" data-install-field="ack_position">
+          </div>
+          <div class="ack-field">
+            <label>Contact No:</label>
+            <input type="text" class="inline-fill" data-install-field="ack_contact">
+          </div>
+          <div class="ack-field">
+            <label>Email Address:</label>
+            <input type="text" class="inline-fill" data-install-field="ack_email">
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: ENGINEER DATABASE ==================== -->
+    <section id="tab-engineers" class="hidden space-y-4">
+      <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Engineer Database (FSE)</h2>
+            <p class="text-xs text-slate-500">Each Engineer ID maintains its own sequence counter for FSR No. generation.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <input id="eng-search" type="text" placeholder="Search engineers..." class="rounded-lg border border-slate-300 px-3 py-1.5 text-sm" />
+            <input id="eng-import-file" type="file" accept=".json,.csv,application/json,text/csv" class="hidden" />
+            <button id="btn-import-eng" type="button" class="px-3 py-1.5 rounded-lg border border-emerald-300 bg-emerald-50 text-emerald-800 text-xs font-semibold hover:bg-emerald-100 transition">Import JSON / CSV</button>
+            <button id="btn-export-eng" type="button" class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold hover:bg-slate-50">Export JSON</button>
+            <button id="btn-clear-eng" type="button" class="px-3 py-1.5 rounded-lg border border-rose-200 text-rose-700 hover:bg-rose-50 text-xs font-semibold">Clear All</button>
+          </div>
+        </div>
+
+        <!-- Add/Edit Engineer Form -->
+        <form id="eng-form" class="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 bg-slate-50 p-3 rounded-lg border border-slate-200 mb-4">
+          <input type="hidden" id="eng-edit-idx" value="-1" />
+          <div>
+            <label for="eng-id" class="block text-xs font-medium text-slate-600 mb-1">Engineer ID *</label>
+            <input id="eng-id" type="text" required placeholder="FSE01" class="w-full rounded border border-slate-300 px-2.5 py-1.5 text-sm font-mono uppercase" />
+          </div>
+          <div>
+            <label for="eng-name" class="block text-xs font-medium text-slate-600 mb-1">Full Name *</label>
+            <input id="eng-name" type="text" required placeholder="Juan Dela Cruz" class="w-full rounded border border-slate-300 px-2.5 py-1.5 text-sm" />
+          </div>
+          <div>
+            <label for="eng-spec" class="block text-xs font-medium text-slate-600 mb-1">Specialization</label>
+            <input id="eng-spec" type="text" placeholder="CR / DR / Drypix" class="w-full rounded border border-slate-300 px-2.5 py-1.5 text-sm" />
+          </div>
+          <div>
+            <label for="eng-region" class="block text-xs font-medium text-slate-600 mb-1">Region / Base</label>
+            <input id="eng-region" type="text" placeholder="Cebu / Visayas" class="w-full rounded border border-slate-300 px-2.5 py-1.5 text-sm" />
+          </div>
+          <div>
+            <label for="eng-seq" class="block text-xs font-medium text-slate-600 mb-1">Next FSR Seq</label>
+            <input id="eng-seq" type="number" min="1" value="1" class="w-full rounded border border-slate-300 px-2.5 py-1.5 text-sm" />
+          </div>
+          <div class="flex items-end gap-1.5">
+            <button type="submit" id="btn-eng-submit" class="flex-1 px-3 py-1.5 bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-semibold rounded">Add</button>
+            <button type="button" id="btn-eng-cancel" class="hidden px-2.5 py-1.5 bg-slate-200 text-slate-700 text-sm rounded">Cancel</button>
+          </div>
+        </form>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-slate-100 text-slate-600 text-xs uppercase">
+              <tr>
+                <th class="p-2.5">Engineer ID</th>
+                <th class="p-2.5">Full Name</th>
+                <th class="p-2.5">Specialization</th>
+                <th class="p-2.5">Region</th>
+                <th class="p-2.5">Next FSR Seq</th>
+                <th class="p-2.5 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="eng-table-body" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: CLIENT DATABASE ==================== -->
+    <section id="tab-clients" class="hidden space-y-4">
+      <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Client Database (Hospitals &amp; Clinics)</h2>
+            <p class="text-xs text-slate-500">Store hospital details, installed Fujifilm equipment, serial numbers, and keypersons.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <input id="cli-search" type="text" placeholder="Search clients..." class="rounded-lg border border-slate-300 px-3 py-1.5 text-sm" />
+            <input id="cli-import-file" type="file" accept=".json,.csv,application/json,text/csv" class="hidden" />
+            <button id="btn-import-cli" type="button" class="px-3 py-1.5 rounded-lg border border-emerald-300 bg-emerald-50 text-emerald-800 text-xs font-semibold hover:bg-emerald-100 transition">Import JSON / CSV</button>
+            <button id="btn-export-cli" type="button" class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold hover:bg-slate-50">Export JSON</button>
+            <button id="btn-clear-cli" type="button" class="px-3 py-1.5 rounded-lg border border-rose-200 text-rose-700 hover:bg-rose-50 text-xs font-semibold">Clear All</button>
+          </div>
+        </div>
+
+        <form id="cli-form" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 bg-slate-50 p-3 rounded-lg border border-slate-200 mb-4">
+          <input type="hidden" id="cli-edit-idx" value="-1" />
+          <div>
+            <label for="cli-name" class="block text-xs font-medium text-slate-600 mb-1">Hospital / Client Name *</label>
+            <input id="cli-name" type="text" required placeholder="Chong Hua Hospital" class="w-full rounded border border-slate-300 px-2.5 py-1.5 text-sm" />
+          </div>
+          <div class="sm:col-span-2">
+            <label for="cli-addr" class="block text-xs font-medium text-slate-600 mb-1">Address *</label>
+            <input id="cli-addr" type="text" required placeholder="Fuente Osmeña, Cebu City" class="w-full rounded border border-slate-300 px-2.5 py-1.5 text-sm" />
+          </div>
+          <div>
+            <label for="cli-tel" class="block text-xs font-medium text-slate-600 mb-1">Tel / Contact No.</label>
+            <input id="cli-tel" type="text" placeholder="(032) 255-8000" class="w-full rounded border border-slate-300 px-2.5 py-1.5 text-sm" />
+          </div>
+          <div>
+            <label for="cli-machine" class="block text-xs font-medium text-slate-600 mb-1">Machine Type</label>
+            <input id="cli-machine" type="text" placeholder="FCR PRIMA T2 / DRYPIX SMART" class="w-full rounded border border-slate-300 px-2.5 py-1.5 text-sm" />
+          </div>
+          <div>
+            <label for="cli-serial" class="block text-xs font-medium text-slate-600 mb-1">Serial No.</label>
+            <input id="cli-serial" type="text" placeholder="SN-884120" class="w-full rounded border border-slate-300 px-2.5 py-1.5 text-sm" />
+          </div>
+          <div>
+            <label for="cli-keyperson" class="block text-xs font-medium text-slate-600 mb-1">Keyperson &amp; Position</label>
+            <input id="cli-keyperson" type="text" placeholder="Maria Santos / Chief RadTech" class="w-full rounded border border-slate-300 px-2.5 py-1.5 text-sm" />
+          </div>
+          <div class="flex items-end gap-1.5">
+            <button type="submit" id="btn-cli-submit" class="flex-1 px-3 py-1.5 bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-semibold rounded">Add Client</button>
+            <button type="button" id="btn-cli-cancel" class="hidden px-2.5 py-1.5 bg-slate-200 text-slate-700 text-sm rounded">Cancel</button>
+          </div>
+        </form>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-slate-100 text-slate-600 text-xs uppercase">
+              <tr>
+                <th class="p-2.5">Client / Hospital</th>
+                <th class="p-2.5">Address</th>
+                <th class="p-2.5">Machine &amp; Serial No.</th>
+                <th class="p-2.5">Keyperson / Tel</th>
+                <th class="p-2.5 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="cli-table-body" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB: MACHINE DATABASE ==================== -->
+    <section id="tab-machines" class="hidden space-y-4">
+      <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Machine / Equipment Database</h2>
+            <p class="text-xs text-slate-500">Manage modalities, system unit names, and models used in the Field Service Report selector.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <input id="mach-search" type="text" placeholder="Search machines..." class="rounded-lg border border-slate-300 px-3 py-1.5 text-sm" />
+            <input id="mach-import-file" type="file" accept=".json,.csv,application/json,text/csv" class="hidden" />
+            <button id="btn-import-mach" type="button" class="px-3 py-1.5 rounded-lg border border-emerald-300 bg-emerald-50 text-emerald-800 text-xs font-semibold hover:bg-emerald-100 transition">Import JSON / CSV</button>
+            <button id="btn-export-mach" type="button" class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold hover:bg-slate-50">Export JSON</button>
+            <button id="btn-clear-mach" type="button" class="px-3 py-1.5 rounded-lg border border-rose-200 text-rose-700 hover:bg-rose-50 text-xs font-semibold">Clear All</button>
+          </div>
+        </div>
+
+        <form id="mach-form" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 bg-slate-50 p-3 rounded-lg border border-slate-200 mb-4">
+          <input type="hidden" id="mach-edit-idx" value="-1" />
+          <div>
+            <label for="mach-modality" class="block text-xs font-medium text-slate-600 mb-1">Modality *</label>
+            <input id="mach-modality" list="eq-modality-datalist" type="text" required placeholder="e.g. CR SYSTEM" class="w-full rounded border border-slate-300 px-2.5 py-1.5 text-sm uppercase" />
+          </div>
+          <div>
+            <label for="mach-unit" class="block text-xs font-medium text-slate-600 mb-1">System Unit Name *</label>
+            <input id="mach-unit" type="text" required placeholder="e.g. PRIMA T/T2" class="w-full rounded border border-slate-300 px-2.5 py-1.5 text-sm" />
+          </div>
+          <div>
+            <label for="mach-model" class="block text-xs font-medium text-slate-600 mb-1">Model</label>
+            <input id="mach-model" type="text" placeholder="e.g. IR392RU" class="w-full rounded border border-slate-300 px-2.5 py-1.5 text-sm" />
+          </div>
+          <div class="flex items-end gap-1.5">
+            <button type="submit" id="btn-mach-submit" class="flex-1 px-3 py-1.5 bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-semibold rounded">Add Machine</button>
+            <button type="button" id="btn-mach-cancel" class="hidden px-2.5 py-1.5 bg-slate-200 text-slate-700 text-sm rounded">Cancel</button>
+          </div>
+        </form>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-slate-100 text-slate-600 text-xs uppercase">
+              <tr>
+                <th class="p-2.5">Modality</th>
+                <th class="p-2.5">System Unit Name</th>
+                <th class="p-2.5">Model</th>
+                <th class="p-2.5 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="mach-table-body" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: SAVED REPORT HISTORY ==================== -->
+    <section id="tab-history" class="hidden space-y-4">
+      <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Saved Service Reports &amp; PMS Records</h2>
+            <p class="text-xs text-slate-500">Reload any saved record into the template editor, or export and import saved reports as JSON.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <input id="hist-search" type="text" placeholder="Search saved reports..." class="rounded-lg border border-slate-300 px-3 py-1.5 text-sm" />
+            <input id="hist-import-file" type="file" accept=".json,application/json" class="hidden" />
+            <button id="btn-import-hist" type="button" class="px-3 py-1.5 rounded-lg border border-emerald-300 bg-emerald-50 text-emerald-800 text-xs font-semibold hover:bg-emerald-100 transition">Import JSON</button>
+            <button id="btn-export-hist" type="button" class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold hover:bg-slate-50">Export JSON</button>
+            <button id="btn-clear-hist" type="button" class="px-3 py-1.5 rounded-lg border border-rose-200 text-rose-700 hover:bg-rose-50 text-xs font-semibold">Clear All</button>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-slate-100 text-slate-600 text-xs uppercase">
+              <tr>
+                <th class="p-2.5">Type</th>
+                <th class="p-2.5">FSR No. / Date</th>
+                <th class="p-2.5">Client</th>
+                <th class="p-2.5">Engineer</th>
+                <th class="p-2.5 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="hist-table-body" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Add Equipment Modal -->
+  <div id="modal-add-equipment" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4" role="dialog" aria-modal="true" aria-labelledby="modal-eq-title">
+    <div class="bg-white rounded-xl border border-slate-200 shadow-xl w-full max-w-md p-5 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+        <h3 id="modal-eq-title" class="text-sm font-bold text-slate-900 flex items-center gap-2">
+          <i data-lucide="plus-circle" class="w-4 h-4 text-emerald-700"></i>
+          <span>Add New Equipment</span>
+        </h3>
+        <button id="btn-close-add-eq" type="button" class="text-slate-400 hover:text-slate-700 p-1 rounded-lg">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form id="form-add-equipment" class="space-y-3">
+        <div>
+          <label for="new-eq-modality" class="block text-xs font-semibold text-slate-600 mb-1">Modality *</label>
+          <input id="new-eq-modality" list="eq-modality-datalist" type="text" required placeholder="e.g. CR SYSTEM, RADIOGRAPHY SYSTEM, ULTRASOUND" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-emerald-600 focus:outline-none" />
+          <datalist id="eq-modality-datalist"></datalist>
+        </div>
+        <div>
+          <label for="new-eq-unit" class="block text-xs font-semibold text-slate-600 mb-1">System Unit Name *</label>
+          <input id="new-eq-unit" type="text" required placeholder="e.g. FDR D-EVO III, PRIMA T/T2, ARIETTA 850" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-emerald-600 focus:outline-none" />
+        </div>
+        <div>
+          <label for="new-eq-model" class="block text-xs font-semibold text-slate-600 mb-1">Model (Optional)</label>
+          <input id="new-eq-model" type="text" placeholder="e.g. DR-ID1800, IR392RU" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-emerald-600 focus:outline-none" />
+        </div>
+        <label class="inline-flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
+          <input id="new-eq-apply" type="checkbox" checked class="rounded text-emerald-700" />
+          <span>Select &amp; apply immediately to current FSR</span>
+        </label>
+        <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+          <button id="btn-cancel-add-eq" type="button" class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-50">Cancel</button>
+          <button type="submit" class="px-4 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-xs font-semibold text-white">Save Equipment</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Supabase Cloud Sync Modal -->
+  <div id="modal-supabase" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-md overflow-hidden">
+      <div class="flex items-center justify-between px-5 py-3.5 border-b border-slate-100 bg-slate-50">
+        <div class="flex items-center gap-2">
+          <i data-lucide="database" class="w-4 h-4 text-emerald-700"></i>
+          <h3 class="text-sm font-bold text-slate-900">Supabase Cloud Database</h3>
+        </div>
+        <button id="btn-close-sb-modal" type="button" class="text-slate-400 hover:text-slate-700 p-1 rounded-lg">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="p-5 space-y-4 text-xs">
+        <div id="sb-status-banner" class="p-2.5 rounded-lg bg-slate-100 text-slate-700 font-medium">
+          Not connected. Enter your Supabase Project URL and Anon Key below.
+        </div>
+
+        <div class="space-y-2.5">
+          <div>
+            <label for="sb-url" class="block font-semibold text-slate-700 mb-1">Supabase Project URL</label>
+            <input id="sb-url" type="url" placeholder="https://your-project-id.supabase.co" class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs focus:ring-2 focus:ring-emerald-600 focus:outline-none" />
+          </div>
+          <div>
+            <label for="sb-anon" class="block font-semibold text-slate-700 mb-1">Supabase Anon Public Key</label>
+            <input id="sb-anon" type="password" placeholder="eyJhbGciOiJIUzI1NiIs..." class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs focus:ring-2 focus:ring-emerald-600 focus:outline-none" />
+          </div>
+          <button id="btn-sb-save-cfg" type="button" class="w-full py-1.5 rounded-lg border border-slate-300 bg-slate-50 hover:bg-slate-100 font-semibold text-slate-700">Save Connection Settings</button>
+        </div>
+
+        <div class="pt-3 border-t border-slate-100 space-y-2.5">
+          <div class="font-bold text-slate-800">Engineer Account (Sign In / Sign Up)</div>
+          <div>
+            <label for="sb-email" class="block font-semibold text-slate-700 mb-1">Email</label>
+            <input id="sb-email" type="email" placeholder="engineer@fujifilm.com" class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs focus:ring-2 focus:ring-emerald-600 focus:outline-none" />
+          </div>
+          <div>
+            <label for="sb-password" class="block font-semibold text-slate-700 mb-1">Password</label>
+            <input id="sb-password" type="password" placeholder="••••••••" class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs focus:ring-2 focus:ring-emerald-600 focus:outline-none" />
+          </div>
+          <div id="sb-auth-actions" class="flex gap-2">
+            <button id="btn-sb-signin" type="button" class="flex-1 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-semibold">Sign In</button>
+            <button id="btn-sb-signup" type="button" class="flex-1 py-2 rounded-lg border border-emerald-700 text-emerald-800 hover:bg-emerald-50 font-semibold">Sign Up</button>
+          </div>
+          <div id="sb-signedin-actions" class="hidden flex gap-2">
+            <button id="btn-sb-sync-now" type="button" class="flex-1 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-semibold">Sync Now (Pull &amp; Push)</button>
+            <button id="btn-sb-signout" type="button" class="px-3 py-2 rounded-lg border border-rose-200 text-rose-700 hover:bg-rose-50 font-semibold">Sign Out</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
