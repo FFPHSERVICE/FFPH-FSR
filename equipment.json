@@ -1,0 +1,254 @@
+[
+  {
+    "id": "eq-cr-1",
+    "modality": "CR SYSTEM",
+    "unit": "PRIMA T/T2",
+    "model": "IR392RU"
+  },
+  {
+    "id": "eq-cr-2",
+    "modality": "CR SYSTEM",
+    "unit": "XG5000",
+    "model": "CR-IR362"
+  },
+  {
+    "id": "eq-cr-3",
+    "modality": "CR SYSTEM",
+    "unit": "PROFECT ONE",
+    "model": "CR-IR368"
+  },
+  {
+    "id": "eq-cr-4",
+    "modality": "CR SYSTEM",
+    "unit": "PROFECT CS",
+    "model": "CR-IR363"
+  },
+  {
+    "id": "eq-cr-5",
+    "modality": "CR SYSTEM",
+    "unit": "CAPSULA X",
+    "model": "IR357RU"
+  },
+  {
+    "id": "eq-cr-6",
+    "modality": "CR SYSTEM",
+    "unit": "CAPSULA XL",
+    "model": "IR359RU"
+  },
+  {
+    "id": "eq-ws-1",
+    "modality": "WORKSTATION",
+    "unit": "CONSOLE ADVANCE",
+    "model": "DR-ID 300CL"
+  },
+  {
+    "id": "eq-ws-2",
+    "modality": "WORKSTATION",
+    "unit": "CONSOLE ADVANCE",
+    "model": "DR-ID 330CL"
+  },
+  {
+    "id": "eq-ws-3",
+    "modality": "WORKSTATION",
+    "unit": "CONSOLE ADVANCE",
+    "model": "DR-ID 391CL"
+  },
+  {
+    "id": "eq-ws-4",
+    "modality": "WORKSTATION",
+    "unit": "CONSOLE ADVANCE",
+    "model": "DR-ID 900CL"
+  },
+  {
+    "id": "eq-ws-5",
+    "modality": "WORKSTATION",
+    "unit": "CONSOLE ADVANCE",
+    "model": "DR-ID 800CL"
+  },
+  {
+    "id": "eq-pr-1",
+    "modality": "PRINTER",
+    "unit": "DRYPIX SMART",
+    "model": "DRYPIX 6000"
+  },
+  {
+    "id": "eq-pr-2",
+    "modality": "PRINTER",
+    "unit": "DRYPIX LITE",
+    "model": "DRYPIX 2000"
+  },
+  {
+    "id": "eq-pr-3",
+    "modality": "PRINTER",
+    "unit": "DRYPIX PLUS",
+    "model": "DRYPIX 4000"
+  },
+  {
+    "id": "eq-pr-4",
+    "modality": "PRINTER",
+    "unit": "DRYPIX EDGE",
+    "model": "DPX 8000"
+  },
+  {
+    "id": "eq-rad-1",
+    "modality": "RADIOGRAPHY SYSTEM",
+    "unit": "FDR SMART",
+    "model": "FGXR-40S"
+  },
+  {
+    "id": "eq-rad-2",
+    "modality": "RADIOGRAPHY SYSTEM",
+    "unit": "FDR SMART",
+    "model": "FGXR-40"
+  },
+  {
+    "id": "eq-rad-3",
+    "modality": "RADIOGRAPHY SYSTEM",
+    "unit": "FDR SMART",
+    "model": "FGXR-C40"
+  },
+  {
+    "id": "eq-rad-4",
+    "modality": "RADIOGRAPHY SYSTEM",
+    "unit": "FDR SMART COMPACT",
+    "model": "FGXR-ES"
+  },
+  {
+    "id": "eq-rad-5",
+    "modality": "RADIOGRAPHY SYSTEM",
+    "unit": "FDR NANO",
+    "model": "DR-XD 1000"
+  },
+  {
+    "id": "eq-rad-6",
+    "modality": "RADIOGRAPHY SYSTEM",
+    "unit": "FDR GO PLUS",
+    "model": "FDR GO PLUS"
+  },
+  {
+    "id": "eq-rad-7",
+    "modality": "RADIOGRAPHY SYSTEM",
+    "unit": "FDR X-AIR",
+    "model": "XD2000"
+  },
+  {
+    "id": "eq-rad-8",
+    "modality": "RADIOGRAPHY SYSTEM",
+    "unit": "SKAN MOBILE",
+    "model": "SKAN MOBILE"
+  },
+  {
+    "id": "eq-rad-9",
+    "modality": "RADIOGRAPHY SYSTEM",
+    "unit": "FDR VISIONARY SUITE",
+    "model": "DR-XD 1000"
+  },
+  {
+    "id": "eq-fpd-1",
+    "modality": "FLAT PANEL DETECTORS",
+    "unit": "FDR D-EVO",
+    "model": "DR-ID1200"
+  },
+  {
+    "id": "eq-fpd-2",
+    "modality": "FLAT PANEL DETECTORS",
+    "unit": "FDR D-EVO II",
+    "model": "DR-ID1200"
+  },
+  {
+    "id": "eq-fpd-3",
+    "modality": "FLAT PANEL DETECTORS",
+    "unit": "FDR D-EVO III",
+    "model": "DR-ID1800"
+  },
+  {
+    "id": "eq-fpd-4",
+    "modality": "FLAT PANEL DETECTORS",
+    "unit": "FDR SE Lite G35",
+    "model": "Mars1417XF-GSI"
+  },
+  {
+    "id": "eq-fpd-5",
+    "modality": "FLAT PANEL DETECTORS",
+    "unit": "FDR SE Lite C35",
+    "model": "Mars1417XF-CSI"
+  },
+  {
+    "id": "eq-fpd-6",
+    "modality": "FLAT PANEL DETECTORS",
+    "unit": "FDR SE Lite G43",
+    "model": "Mars1717XF-GSI"
+  },
+  {
+    "id": "eq-fpd-7",
+    "modality": "FLAT PANEL DETECTORS",
+    "unit": "FDR SE Lite C43",
+    "model": "Mars1717XF-CSI"
+  },
+  {
+    "id": "eq-mam-1",
+    "modality": "MAMMOGRAPHY",
+    "unit": "AMULET SOPHINITY",
+    "model": "FDR MS-4000"
+  },
+  {
+    "id": "eq-mam-2",
+    "modality": "MAMMOGRAPHY",
+    "unit": "AMULET Innovality",
+    "model": "FDR MS-3500"
+  },
+  {
+    "id": "eq-mam-3",
+    "modality": "MAMMOGRAPHY",
+    "unit": "AMULET FELICIA",
+    "model": "AMULET FELICIA"
+  },
+  {
+    "id": "eq-ct-1",
+    "modality": "CTSCAN",
+    "unit": "FCT SUPRIA",
+    "model": ""
+  },
+  {
+    "id": "eq-ct-2",
+    "modality": "CTSCAN",
+    "unit": "FCT ISTREAM",
+    "model": ""
+  },
+  {
+    "id": "eq-ct-3",
+    "modality": "CTSCAN",
+    "unit": "FCT SCENARIA",
+    "model": ""
+  },
+  {
+    "id": "eq-us-1",
+    "modality": "ULTRASOUND",
+    "unit": "ARIETTA 850",
+    "model": ""
+  },
+  {
+    "id": "eq-us-2",
+    "modality": "ULTRASOUND",
+    "unit": "ARIETTA 750",
+    "model": ""
+  },
+  {
+    "id": "eq-us-3",
+    "modality": "ULTRASOUND",
+    "unit": "ARIETTA 65",
+    "model": ""
+  },
+  {
+    "id": "eq-us-4",
+    "modality": "ULTRASOUND",
+    "unit": "ARIETTA 50",
+    "model": ""
+  },
+  {
+    "id": "eq-us-5",
+    "modality": "ULTRASOUND",
+    "unit": "ARIETTA 750LE",
+    "model": ""
+  }
+]
